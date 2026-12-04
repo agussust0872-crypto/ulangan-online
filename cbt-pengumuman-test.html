@@ -3313,15 +3313,12 @@ async function logoutTeacher() {
             const {data:{user},error:authErr}=await stemgaSupabase.auth.getUser(); if(authErr||!user) throw new Error('Sesi login guru tidak ditemukan. Silakan keluar dan login kembali.');
             const {data:teacher,error:teacherErr}=await stemgaSupabase.from('profiles').select('role').eq('id',user.id).single();
             if(teacherErr||!teacher||teacher.role!=='teacher') throw new Error('Akun yang login tidak memiliki peran guru. Impor dibatalkan.');
-            const nisns=announcementRows.map(r=>r.nisn);
-            const {data:profiles,error:profileErr}=await stemgaSupabase.from('profiles').select('id,nis').in('nis',nisns);
-            if(profileErr) throw new Error('Gagal mencocokkan NISN dengan profil siswa: '+profileErr.message);
-            const profileMap=new Map((profiles||[]).map(p=>[String(p.nis).trim(),p]));
-            const missing=nisns.filter(n=>!profileMap.has(n)); if(missing.length) throw new Error('NISN tidak ditemukan di database profil CBT ('+missing.length+'): '+missing.slice(0,10).join(', ')+(missing.length>10?' dan lainnya':'' )+'. Tidak ada data yang disimpan.');
-            const payload=announcementRows.map(r=>({student_id:profileMap.get(r.nisn).id,kekurangan_materi:r.materials,status:r.status,pesan:r.pesan,published:true,updated_at:new Date().toISOString()}));
-            const {error:saveErr}=await stemgaSupabase.from('pengumuman_siswa').upsert(payload,{onConflict:'student_id'});
-            if(saveErr) throw new Error('Gagal menyimpan. Periksa tabel/RLS Supabase: '+saveErr.message);
-            announcementStatus('Berhasil menyimpan atau memperbarui pengumuman untuk '+payload.length+' siswa.','success');
+            // Pencocokan NISN dan penyimpanan dilakukan di fungsi SQL SECURITY DEFINER
+            // agar RLS profiles tidak menyembunyikan profil siswa dari sesi guru.
+            const payload=announcementRows.map(r=>({nisn:r.nisn,kekurangan_materi:r.materials,status:r.status,pesan:r.pesan}));
+            const {data:saveResult,error:saveErr}=await stemgaSupabase.rpc('import_pengumuman_siswa', {p_rows:payload});
+            if(saveErr) throw new Error('Gagal mengimpor pengumuman: '+saveErr.message+'. Pastikan SQL fungsi import_pengumuman_siswa sudah dijalankan.');
+            announcementStatus('Berhasil menyimpan atau memperbarui pengumuman untuk '+(saveResult?.imported ?? payload.length)+' siswa.','success');
           }catch(err){console.error(err);announcementStatus(err.message||'Impor gagal.','error');}
           finally{btn.disabled=false;btn.textContent='Simpan / Perbarui Pengumuman';}
         }
