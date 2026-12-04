@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#312e81">
+  <title>Pengumuman Siswa | STEMGA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#172033;font-family:Poppins,Arial,sans-serif;min-height:100vh}
+    .top{background:linear-gradient(110deg,#312e81,#4f46e5 58%,#111827);color:#fff;padding:18px 22px;box-shadow:0 8px 24px #17255422}
+    .top-inner{max-width:980px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:13px;background:#fff;color:#4338ca;display:grid;place-items:center;font-size:23px}.brand b{display:block;font-size:17px}.brand small{color:#c7d2fe;font-size:11px}
+    .back{color:#fff;text-decoration:none;border:1px solid #ffffff55;padding:9px 13px;border-radius:12px;font-size:12px;font-weight:700}
+    main{max-width:760px;margin:42px auto;padding:0 18px 50px}.panel{background:#fff;border:1px solid #e2e8f0;border-radius:24px;box-shadow:0 14px 40px #0f172a0d;padding:clamp(22px,5vw,38px)}
+    .center{text-align:center}.lock{width:62px;height:62px;border-radius:19px;background:#eef2ff;color:#4f46e5;display:grid;place-items:center;margin:0 auto 14px;font-size:28px}.title{font-size:25px;font-weight:800;margin:0}.sub{color:#64748b;font-size:13px;margin:8px 0 24px}
+    label{display:block;font-size:12px;font-weight:700;margin:15px 0 7px}.field{width:100%;border:1px solid #dbe2ea;background:#f8fafc;border-radius:13px;padding:14px 15px;font:inherit;font-size:14px;outline:none}.field:focus{border-color:#6366f1;box-shadow:0 0 0 3px #6366f122}
+    button{font-family:inherit;cursor:pointer}.primary{width:100%;border:0;border-radius:13px;padding:14px;background:#4f46e5;color:#fff;font-size:14px;font-weight:800;margin-top:20px}.primary:disabled{opacity:.6;cursor:wait}.message{font-size:12px;margin-top:14px;text-align:center;color:#64748b;min-height:18px}.hidden{display:none!important}
+    .identity{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0}.info{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:13px;min-width:0}.info span{display:block;color:#64748b;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.info b{display:block;font-size:13px;overflow-wrap:anywhere;margin-top:5px}
+    .section-title{font-size:15px;font-weight:800;margin:22px 0 11px}.status{display:inline-flex;padding:7px 12px;border-radius:999px;font-size:11px;font-weight:800}.status.done{background:#dcfce7;color:#166534}.status.pending{background:#fee2e2;color:#991b1b}
+    .tasks{list-style:none;padding:0;margin:0;display:grid;gap:9px}.tasks li{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;font-size:13px;display:flex;gap:10px;align-items:flex-start}.num{color:#4f46e5;font-weight:800}.note{background:#eef2ff;border:1px solid #c7d2fe;color:#312e81;padding:16px;border-radius:14px;font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+    .empty{background:#f8fafc;border:1px dashed #cbd5e1;padding:18px;border-radius:14px;color:#64748b;font-size:13px}.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:25px}.logout{background:#fff;border:1px solid #cbd5e1;color:#334155;border-radius:11px;padding:10px 14px;font-size:12px;font-weight:700}.foot{text-align:center;color:#94a3b8;font-size:10px;margin-top:24px}
+    @media(max-width:560px){.top-inner{align-items:flex-start}.back{font-size:10px;padding:8px}.identity{grid-template-columns:1fr}.title{font-size:22px}.actions{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+<header class="top"><div class="top-inner"><div class="brand"><div class="logo">🎓</div><div><b>PENGUMUMAN STEMGA</b><small>Informasi tugas dan ketuntasan siswa</small></div></div><a class="back" href="index.html">← Website Utama</a></div></header>
+<main>
+  <section id="login-panel" class="panel">
+    <div class="center"><div class="lock">🔒</div><h1 class="title">Login Siswa</h1><p class="sub">Masuk menggunakan NISN dan password akun CBT STEMGA.</p></div>
+    <form id="login-form">
+      <label for="nisn">NISN</label><input class="field" id="nisn" name="nisn" inputmode="numeric" autocomplete="username" placeholder="Masukkan NISN" required>
+      <label for="password">Password</label><input class="field" id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password CBT" required>
+      <button class="primary" id="login-button" type="submit">Masuk dan Lihat Pengumuman</button>
+      <div class="message" id="login-message" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <section id="result-panel" class="panel hidden">
+    <div class="center"><div class="lock">📢</div><h1 class="title">Pengumuman Akademik</h1><p class="sub">Informasi pribadi siswa STEMGA</p></div>
+    <div class="identity">
+      <div class="info"><span>Nama Siswa</span><b id="student-name">-</b></div>
+      <div class="info"><span>NISN</span><b id="student-nisn">-</b></div>
+      <div class="info"><span>Kelas</span><b id="student-class">-</b></div>
+    </div>
+    <div class="section-title">Status Ketuntasan</div><div id="student-status"></div>
+    <div class="section-title">Kekurangan Tugas</div><div id="student-tasks"></div>
+    <div class="section-title">Catatan dari Guru</div><div id="student-note" class="note"></div>
+    <div class="actions"><span id="updated-at" style="font-size:10px;color:#94a3b8"></span><button class="logout" id="logout-button" type="button">Keluar</button></div>
+  </section>
+  <div class="foot">SMK Muhammadiyah 3 Klaten Utara • STEMGA</div>
+</main>
+<script>
+  // Menggunakan project Supabase dan pola email login yang sama dengan CBT STEMGA.
+  const STEMGA_SUPABASE_URL = 'https://tcvfdnbknbmtuygczxib.supabase.co';
+  const STEMGA_SUPABASE_KEY = 'sb_publishable_rg2wipFIDqeQO2zOr5JY-w_4wxa8UhW';
+  const stemgaSupabase = window.supabase.createClient(STEMGA_SUPABASE_URL, STEMGA_SUPABASE_KEY);
+  const byId = (id) => document.getElementById(id);
+  const setMessage = (message, color='#64748b') => { byId('login-message').textContent=message; byId('login-message').style.color=color; };
+  const safeText = (value) => String(value ?? '').trim();
+
+  byId('login-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const nisn = safeText(byId('nisn').value);
+    const password = byId('password').value;
+    if (!/^\d{5,20}$/.test(nisn)) { setMessage('NISN harus diisi dengan angka yang benar.', '#b45309'); return; }
+    if (!password) { setMessage('Password wajib diisi.', '#b45309'); return; }
+    const button=byId('login-button'); button.disabled=true; button.textContent='Memverifikasi akun...'; setMessage('Sedang menghubungkan ke akun CBT STEMGA...');
+    try {
+      const {data:authData,error:authError}=await stemgaSupabase.auth.signInWithPassword({email:`${nisn}@stemga.xyz`,password});
+      if(authError) throw new Error('Login gagal. Periksa kembali NISN dan password CBT.');
+      const {data:profile,error:profileError}=await stemgaSupabase.from('profiles').select('id,name,nis,class_name,role').eq('id',authData.user.id).single();
+      if(profileError || !profile || profile.role!=='student') { await stemgaSupabase.auth.signOut(); throw new Error('Profil siswa tidak ditemukan atau akun bukan akun siswa.'); }
+      byId('student-name').textContent=safeText(profile.name)||'-';
+      byId('student-nisn').textContent=safeText(profile.nis)||nisn;
+      byId('student-class').textContent=safeText(profile.class_name)||'-';
+      await loadAnnouncement(profile.id);
+      byId('login-panel').classList.add('hidden'); byId('result-panel').classList.remove('hidden');
+    } catch(error) { console.error(error); setMessage(error.message || 'Terjadi kesalahan saat login.','#b91c1c'); }
+    finally { button.disabled=false; button.textContent='Masuk dan Lihat Pengumuman'; }
+  });
+
+  async function loadAnnouncement(studentId) {
+    const tasks=byId('student-tasks'); const status=byId('student-status'); const note=byId('student-note');
+    tasks.innerHTML=''; status.innerHTML=''; note.textContent=''; byId('updated-at').textContent='';
+    const {data,error}=await stemgaSupabase.from('pengumuman_siswa').select('kekurangan_materi,status,pesan,updated_at').eq('student_id',studentId).eq('published',true).maybeSingle();
+    if(error) throw new Error('Pengumuman belum dapat dimuat. Pastikan tabel dan kebijakan akses Supabase sudah aktif.');
+    if(!data) { status.innerHTML='<span class="status pending">BELUM ADA PENGUMUMAN</span>'; tasks.innerHTML='<div class="empty">Belum ada data pengumuman untuk akun ini. Silakan hubungi sekolah.</div>'; note.textContent='Belum ada catatan dari guru.'; return; }
+    const complete=data.status==='Tuntas';
+    const badge=document.createElement('span'); badge.className='status '+(complete?'done':'pending'); badge.textContent=complete?'TUNTAS':'BELUM TUNTAS'; status.appendChild(badge);
+    const materials=Array.isArray(data.kekurangan_materi)?data.kekurangan_materi:[];
+    if(complete || materials.length===0) { tasks.innerHTML='<div class="empty">Alhamdulillah, tidak ada kekurangan tugas yang tercatat.</div>'; }
+    else { const list=document.createElement('ol'); list.className='tasks'; materials.forEach((item,index)=>{const li=document.createElement('li');const n=document.createElement('span');n.className='num';n.textContent=(index+1)+'.';const t=document.createElement('span');t.textContent=safeText(item);li.append(n,t);list.appendChild(li);});tasks.appendChild(list); }
+    note.textContent=safeText(data.pesan)||'Tidak ada catatan tambahan.';
+    if(data.updated_at) byId('updated-at').textContent='Pembaruan: '+new Date(data.updated_at).toLocaleString('id-ID');
+  }
+
+  byId('logout-button').addEventListener('click', async()=>{ await stemgaSupabase.auth.signOut(); byId('result-panel').classList.add('hidden'); byId('login-panel').classList.remove('hidden'); byId('login-form').reset(); setMessage('Anda sudah keluar.'); });
+</script>
+</body>
+</html>
