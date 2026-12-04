@@ -241,10 +241,29 @@ async function syncQuestionToSupabase(subjectKey, questionObj, questionNumber) {
                 <i class="fa-solid fa-sliders text-base"></i>
                <span>Pilih Ujian</span>
             </button>
-            <button id="ttab-pengumuman-btn" onclick="switchTeacherTab('pengumuman')" class="hidden py-3 px-4 text-slate-500 hover:text-slate-800 flex items-center gap-2 shrink-0 transition font-bold">
-                <i class="fa-solid fa-bullhorn text-base"></i>
-                <span>Pengumuman Siswa</span>
+        </div>
+
+            <button id="ttab-pengumuman-btn" onclick="switchTeacherTab('pengumuman')" class="py-3 px-4 text-slate-500 hover:text-slate-800 flex items-center gap-2 shrink-0 transition font-bold">
+                <i class="fa-solid fa-bullhorn text-base"></i><span>Pengumuman Siswa</span>
             </button>
+        </div>
+
+        <!-- TAB PENGUMUMAN SISWA: IMPORT EXCEL -->
+        <div id="ttab-pengumuman" class="hidden space-y-5">
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-4">
+            <div><h3 class="text-lg font-black text-slate-800">Pengumuman Siswa STEMGA</h3><p class="text-sm text-slate-500">Unggah satu file Excel untuk memperbarui pengumuman seluruh siswa berdasarkan NISN.</p></div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="downloadAnnouncementTemplate()" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold"><i class="fa-solid fa-download mr-1"></i> Unduh Template Excel</button>
+              <label class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-file-excel mr-1"></i> Pilih File Excel<input id="announcement-excel-file" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="previewAnnouncementExcel(event)"></label>
+            </div>
+            <p class="text-xs text-slate-500">Format Excel: NISN, Nama, Kelas, Kekurangan Materi, Status, Pesan. Nama dan kelas ditampilkan dari profil siswa CBT; NISN menjadi kunci pencocokan.</p>
+            <div id="announcement-import-status" class="hidden rounded-xl p-3 text-sm" role="status"></div>
+            <div id="announcement-preview-wrap" class="hidden overflow-x-auto">
+              <h4 class="font-bold text-sm mb-2">Pratinjau data Excel</h4><div id="announcement-preview" class="text-xs"></div>
+              <button id="announcement-import-btn" type="button" onclick="importAnnouncementExcel()" class="mt-4 px-5 py-3 rounded-xl bg-indigo-700 text-white text-xs font-bold">Simpan / Perbarui Pengumuman</button>
+            </div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900"><b>Catatan:</b> Data akan diperbarui berdasarkan NISN. Akun CBT, bank soal, ujian, dan rekap nilai tidak diubah. Sebelum impor pertama, admin perlu menjalankan SQL penyiapan tabel yang disertakan bersama file uji coba.</div>
         </div>
 
         <!-- TAB 1: REKAP SISWA & LIVE MONITORING -->
@@ -628,63 +647,7 @@ async function syncQuestionToSupabase(subjectKey, questionObj, questionNumber) {
 </div>
 </div>
 </div>
-        <!-- TAB PENGUMUMAN SISWA: KHUSUS PEMILIK AKUN -->
-        <div id="ttab-pengumuman" class="hidden bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                    <h3 class="font-black text-slate-800 text-lg flex items-center gap-2">
-                        <i class="fa-solid fa-bullhorn text-indigo-600"></i> Pengumuman Siswa STEMGA
-                    </h3>
-                    <p class="text-xs text-slate-500 mt-1">Impor kekurangan materi, status ketuntasan, dan pesan pribadi melalui Excel.</p>
-                </div>
-                <button type="button" onclick="downloadAnnouncementTemplate()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl">
-                    <i class="fa-solid fa-download mr-1"></i> Petunjuk Format Excel
-                </button>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4">
-                    <div class="text-xs text-indigo-500 font-bold">Format file</div>
-                    <div class="font-extrabold text-indigo-900 mt-1">.xlsx / .xls</div>
-                </div>
-                <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4">
-                    <div class="text-xs text-emerald-600 font-bold">Kunci pencocokan</div>
-                    <div class="font-extrabold text-emerald-900 mt-1">NISN (profiles.nis)</div>
-                </div>
-                <div class="bg-amber-50 border border-amber-100 rounded-2xl p-4">
-                    <div class="text-xs text-amber-600 font-bold">Status</div>
-                    <div class="font-extrabold text-amber-900 mt-1">Tuntas / Belum Tuntas</div>
-                </div>
-            </div>
-            <div class="border border-dashed border-indigo-300 bg-indigo-50/50 rounded-2xl p-5 space-y-3">
-                <label for="announcement-excel-file" class="block text-sm font-extrabold text-slate-800">Pilih file Excel pengumuman</label>
-                <input id="announcement-excel-file" type="file" accept=".xlsx,.xls" class="block w-full text-xs text-slate-600 file:mr-3 file:rounded-xl file:border-0 file:bg-indigo-600 file:px-4 file:py-2.5 file:font-bold file:text-white">
-                <p class="text-[11px] text-slate-500">Kolom wajib: NISN, Kekurangan Materi, Status, Pesan. Nama dan Kelas dicocokkan dengan profil siswa.</p>
-                <button type="button" onclick="previewAnnouncementExcel()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl">
-                    <i class="fa-solid fa-eye mr-1"></i> Baca & Preview Excel
-                </button>
-                <div id="announcement-import-status" class="text-xs text-slate-600"></div>
-            </div>
-            <div id="announcement-preview-wrap" class="hidden space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                    <h4 class="font-extrabold text-slate-800 text-sm">Preview data yang akan disimpan</h4>
-                    <button type="button" onclick="saveAnnouncementImport()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl">
-                        <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Simpan & Publikasikan
-                    </button>
-                </div>
-                <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                    <table class="w-full text-xs">
-                        <thead class="bg-slate-50 text-slate-500"><tr>
-                            <th class="p-3 text-left">NISN</th><th class="p-3 text-left">Nama</th><th class="p-3 text-left">Kelas</th>
-                            <th class="p-3 text-left">Kekurangan Materi</th><th class="p-3 text-left">Status</th><th class="p-3 text-left">Pesan</th>
-                        </tr></thead>
-                        <tbody id="announcement-preview-body" class="divide-y divide-slate-100"></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
 </div>
-
     <!-- 2. LAYAR SISWA SMARTPHONE / HP -->
     <div id="view-student-container" class="w-full flex-grow flex flex-col justify-between">
         
@@ -731,14 +694,13 @@ async function syncQuestionToSupabase(subjectKey, questionObj, questionNumber) {
 
     <div>
         <label class="block text-sm font-bold text-slate-700 mb-1">
-            NISN / Email
+            Username / Email
         </label>
 
         <input
-            type="text"
-            inputmode="numeric"
+            type="email"
             id="student-login-email"
-            placeholder="Masukkan NISN atau email"
+            placeholder="Contoh: siswa001@stemga.xyz"
             class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500"
         >
     </div>
@@ -790,7 +752,6 @@ async function syncQuestionToSupabase(subjectKey, questionObj, questionNumber) {
                         <h2 class="text-xl font-black text-slate-800">CBT STemga Informatika</h2>
                         <p class="text-xs text-slate-500">Isi Nama, NIS, Kelas & Pilih Mata Pelajaran Ujian</p>
                     </div>
-                    <div id="student-announcement-card" class="hidden"></div>
 
                    <form id="student-exam-form" onsubmit="handleStartExam(event)" class="hidden space-y-3 pt-1">
                         <div>
@@ -939,10 +900,6 @@ async function syncQuestionToSupabase(subjectKey, questionObj, questionNumber) {
                             <i class="fa-solid fa-house"></i>
                             <span>Kembali ke Halaman Awal</span>
                         </button>
-                        <button id="btn-student-exit-system" onclick="exitStudentSystem()" class="hidden w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 rounded-2xl text-xs transition flex items-center justify-center gap-2 shadow-md shadow-rose-100">
-                            <i class="fa-solid fa-right-from-bracket"></i>
-                            <span>Keluar Sistem</span>
-                        </button>
                     </div>
                 </div>
             </section>
@@ -1068,12 +1025,8 @@ async function syncQuestionToSupabase(subjectKey, questionObj, questionNumber) {
 
             <div id="review-content-list" class="space-y-4 overflow-y-auto custom-scroll flex-grow pr-1 text-xs"></div>
 
-            <div class="pt-2 border-t border-slate-100 space-y-2">
+            <div class="pt-2 border-t border-slate-100">
                 <button onclick="toggleReviewModal()" class="w-full bg-indigo-600 text-white font-bold py-2.5 rounded-xl text-xs hover:bg-indigo-700 transition">Tutup Pembahasan</button>
-                <button id="btn-student-exit-review" onclick="exitStudentSystem()" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span>Keluar Sistem</span>
-                </button>
             </div>
         </div>
     </div>
@@ -1228,9 +1181,6 @@ async function syncQuestionToSupabase(subjectKey, questionObj, questionNumber) {
         let currentQuestionIndex = 0;
         let userAnswers = {};
         let flaggedQuestions = {};
-        // Jumlah benar resmi dari server; dipakai HANYA untuk menyelaraskan pembahasan.
-        let reviewServerCorrectCount = null;
-        let reviewServerQuestions = [];
         let timerInterval = null;
         let timeRemaining = 0;
         let antiCheatViolations = 0;
@@ -2087,14 +2037,9 @@ isBulkImporting = false;
 }
        async function loginStudent() {
 
-    const loginInput = document
+    const email = document
         .getElementById("student-login-email")
         ?.value.trim();
-
-    // Siswa dapat login memakai NISN; email lama tetap didukung.
-    const email = loginInput && !loginInput.includes("@")
-        ? `${loginInput}@stemga.xyz`
-        : loginInput;
 
     const password = document
         .getElementById("student-login-password")
@@ -2218,7 +2163,6 @@ if (examPanel) {
         }
 // Setelah login berhasil, tampilkan ujian yang dibuka Admin
 await loadOpenExamsForStudent();
-        await loadStudentAnnouncement(data.user.id);
         message.textContent =
             "Login berhasil. Silakan pilih mata pelajaran.";
 
@@ -2961,13 +2905,6 @@ console.log("JUMLAH SISWA TERBACA:", students.length);
 
             // Clone questions
             currentQuestions = JSON.parse(JSON.stringify(bank.questions));
-
-            // Simpan pilihan asli sebelum diacak. Pembahasan akan memakai
-            // snapshot ini, sehingga tidak tergantung posisi A/B/C/D setelah shuffle.
-            currentQuestions.forEach(q => {
-                q.originalOptions = Array.isArray(q.options) ? [...q.options] : [];
-            });
-
 // Shuffle opsi jawaban untuk setiap siswa
 // q.optionMap menyimpan posisi asli opsi di database.
 if (shuffleOptionsConfig === "enabled") {
@@ -3002,8 +2939,6 @@ if (shuffleOptionsConfig === "enabled") {
             currentQuestionIndex = 0;
             userAnswers = {};
             flaggedQuestions = {};
-            reviewServerCorrectCount = null;
-            reviewServerQuestions = [];
             antiCheatViolations = 0;
             isExamActive = true;
             timeRemaining = (bank.durationMinutes || 15) * 60;
@@ -3095,9 +3030,6 @@ function selectOption(optIdx) {
         : optIdx;
 
     userAnswers[currentQuestionIndex] = originalIndex;
-
-    // Simpan teks yang benar-benar diklik siswa. Ini murni untuk tampilan pembahasan.
-    q.reviewSelectedText = String(q.options[optIdx] ?? "");
 
     renderCurrentQuestion();
 }
@@ -3214,13 +3146,8 @@ async function handleTeacherPinSubmit(e) {
             throw new Error("User Guru tidak ditemukan.");
         }
 
-        // Login berhasil. Hak kelola pengumuman dibatasi ke UID pemilik.
+        // Login berhasil
         isTeacherAuthenticated = true;
-        window.STEMGA_ANNOUNCEMENT_ADMIN = "e5e427f8-bc91-47c0-986f-f113e14812d5";
-        const announcementTabButton = document.getElementById("ttab-pengumuman-btn");
-        if (announcementTabButton) {
-            announcementTabButton.classList.toggle("hidden", data.user.id !== window.STEMGA_ANNOUNCEMENT_ADMIN);
-        }
 
         sessionStorage.setItem(
             "CBT_TEACHER_LOGGED_IN",
@@ -3355,174 +3282,51 @@ async function logoutTeacher() {
     }
 }
 
-        
-// ==========================================
-// PENGUMUMAN SISWA STEMGA
-// Akses tulis dibatasi oleh RLS Supabase ke UID pemilik.
-// ==========================================
-window.STEMGA_ANNOUNCEMENT_ADMIN = "e5e427f8-bc91-47c0-986f-f113e14812d5";
-let STEMGA_ANNOUNCEMENT_IMPORT_ROWS = [];
-
-function announcementEscape(value) {
-    return String(value ?? "").replace(/[&<>"']/g, ch => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[ch]));
-}
-
-async function loadAnnouncementAdminGuard() {
-    const { data: { user }, error } = await stemgaSupabase.auth.getUser();
-    if (error || !user || user.id !== window.STEMGA_ANNOUNCEMENT_ADMIN) {
-        showCustomDialog("Akses ditolak", "Menu Pengumuman hanya dapat dikelola oleh akun pemilik STEMGA.", null, true);
-        switchTeacherTab("rekap");
-        return;
-    }
-    const status = document.getElementById("announcement-import-status");
-    if (status) status.textContent = "Akses pemilik terverifikasi. Silakan unggah file Excel.";
-}
-
-function downloadAnnouncementTemplate() {
-    const rows = [
-        ["NISN", "Nama", "Kelas", "Kekurangan Materi", "Status", "Pesan"],
-        ["CONTOH_HAPUS", "CONTOH HAPUS", "X TJKT 1", "Berpikir Komputasional; Sistem Bilangan", "Belum Tuntas", "Segera selesaikan materi yang belum dikerjakan."],
-        ["CONTOH_HAPUS", "CONTOH HAPUS", "X TKR 2", "-", "Tuntas", "Selamat, seluruh materi sudah tuntas."]
-    ];
-    const wb = XLSX.utils.book_new();
-    const ws = XLSX.utils.aoa_to_sheet(rows);
-    ws["!cols"] = [{wch:20},{wch:28},{wch:16},{wch:48},{wch:18},{wch:58}];
-    XLSX.utils.book_append_sheet(wb, ws, "Pengumuman Siswa");
-    XLSX.writeFile(wb, "Template_Pengumuman_STEMGA.xlsx");
-}
-
-async function previewAnnouncementExcel() {
-    const input = document.getElementById("announcement-excel-file");
-    const status = document.getElementById("announcement-import-status");
-    const wrap = document.getElementById("announcement-preview-wrap");
-    const body = document.getElementById("announcement-preview-body");
-    STEMGA_ANNOUNCEMENT_IMPORT_ROWS = [];
-    if (!input?.files?.[0]) {
-        status.textContent = "Pilih file Excel terlebih dahulu.";
-        return;
-    }
-    try {
-        const { data: { user } } = await stemgaSupabase.auth.getUser();
-        if (!user || user.id !== window.STEMGA_ANNOUNCEMENT_ADMIN) throw new Error("Akun ini tidak memiliki hak impor pengumuman.");
-        const file = input.files[0];
-        const buffer = await file.arrayBuffer();
-        const workbook = XLSX.read(buffer, { type: "array" });
-        const sheet = workbook.Sheets[workbook.SheetNames[0]];
-        const raw = XLSX.utils.sheet_to_json(sheet, { defval: "", raw: false });
-        if (!raw.length) throw new Error("File Excel tidak berisi data.");
-        const normalize = obj => Object.fromEntries(Object.entries(obj).map(([k,v]) => [String(k).trim().toLowerCase(), v]));
-        const parsed = raw.map((row, i) => {
-            const r = normalize(row);
-            const nisn = String(r["nisn"] ?? "").trim().replace(/\.0$/, "");
-            const statusValue = String(r["status"] ?? "").trim().toLowerCase();
-            const statusText = statusValue === "tuntas" ? "Tuntas" : statusValue === "belum tuntas" ? "Belum Tuntas" : "";
-            const materialsText = String(r["kekurangan materi"] ?? "").trim();
-            const materials = statusText === "Tuntas" || !materialsText || materialsText === "-"
-                ? [] : materialsText.split(";").map(x => x.trim()).filter(Boolean);
-            if (!nisn || nisn === "CONTOH_HAPUS") return null;
-            if (!/^\d{8,20}$/.test(nisn)) throw new Error(`NISN pada baris ${i+2} tidak valid.`);
-            if (!statusText) throw new Error(`Status pada baris ${i+2} harus Tuntas atau Belum Tuntas.`);
-            if (statusText === "Belum Tuntas" && !materials.length) throw new Error(`Baris ${i+2}: siswa Belum Tuntas harus memiliki kekurangan materi.`);
-            return { nisn, name: String(r["nama"] ?? "").trim(), class_name: String(r["kelas"] ?? "").trim(),
-                kekurangan_materi: materials, status: statusText, pesan: String(r["pesan"] ?? "").trim() };
-        }).filter(Boolean);
-        if (!parsed.length) throw new Error("Tidak ada baris siswa valid. Hapus baris contoh dan isi data siswa.");
-        const unique = new Set();
-        for (const row of parsed) {
-            if (unique.has(row.nisn)) throw new Error(`NISN ${row.nisn} muncul lebih dari sekali.`);
-            unique.add(row.nisn);
+        // ===== PENGUMUMAN SISWA: IMPORT EXCEL (MODUL TERPISAH) =====
+        let announcementRows = [];
+        function announcementStatus(message, kind='info') {
+          const el=document.getElementById('announcement-import-status'); if(!el) return;
+          el.textContent=message; el.className='rounded-xl p-3 text-sm '+(kind==='error'?'bg-rose-50 text-rose-700 border border-rose-200':kind==='success'?'bg-emerald-50 text-emerald-700 border border-emerald-200':'bg-indigo-50 text-indigo-700 border border-indigo-200'); el.classList.remove('hidden');
         }
-        const nisnList = parsed.map(r => r.nisn);
-        const { data: profiles, error: profileError } = await stemgaSupabase
-            .from("profiles").select("id, name, nis, class_name").in("nis", nisnList);
-        if (profileError) throw profileError;
-        const profileMap = new Map((profiles || []).map(p => [String(p.nis), p]));
-        const missing = nisnList.filter(n => !profileMap.has(n));
-        if (missing.length) throw new Error("NISN tidak ditemukan di profiles.nis: " + missing.slice(0,10).join(", ") + (missing.length > 10 ? " ..." : ""));
-        STEMGA_ANNOUNCEMENT_IMPORT_ROWS = parsed.map(r => {
-            const p = profileMap.get(r.nisn);
-            return { student_id: p.id, nisn: r.nisn, name: p.name || r.name, class_name: p.class_name || r.class_name,
-                kekurangan_materi: r.kekurangan_materi, status: r.status, pesan: r.pesan };
-        });
-        body.innerHTML = STEMGA_ANNOUNCEMENT_IMPORT_ROWS.map(r => `<tr>
-            <td class="p-3 whitespace-nowrap">${announcementEscape(r.nisn)}</td>
-            <td class="p-3">${announcementEscape(r.name)}</td>
-            <td class="p-3">${announcementEscape(r.class_name)}</td>
-            <td class="p-3">${announcementEscape(r.kekurangan_materi.join("; ") || "-")}</td>
-            <td class="p-3 font-bold ${r.status === "Tuntas" ? "text-emerald-600" : "text-rose-600"}">${r.status}</td>
-            <td class="p-3">${announcementEscape(r.pesan)}</td></tr>`).join("");
-        wrap.classList.remove("hidden");
-        status.textContent = `${parsed.length} siswa siap diimpor. Periksa preview sebelum klik Simpan & Publikasikan.`;
-        status.className = "text-xs text-emerald-700 font-bold";
-    } catch (err) {
-        wrap.classList.add("hidden");
-        status.textContent = "Gagal membaca Excel: " + (err.message || err);
-        status.className = "text-xs text-rose-700 font-bold";
-        console.error(err);
-    }
-}
+        function resetAnnouncementImport(){ announcementRows=[]; const f=document.getElementById('announcement-excel-file'); if(f) f.value=''; document.getElementById('announcement-preview-wrap')?.classList.add('hidden'); document.getElementById('announcement-import-status')?.classList.add('hidden'); }
+        function downloadAnnouncementTemplate(){
+          const rows=[['NISN','Nama','Kelas','Kekurangan Materi','Status','Pesan'],['107004652','SYAFA EGI WARDANI','X.T2','proposisi, komponen komputer','Belum Tuntas','Segera selesaikan materi yang belum dikerjakan.'],['112063379','SOFIEA RAHMA WATI','X.T2','','Tuntas','Selamat, seluruh materi sudah tuntas.']];
+          const ws=XLSX.utils.aoa_to_sheet(rows); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Pengumuman'); XLSX.writeFile(wb,'Template_Pengumuman_STEMGA.xlsx');
+        }
+        function previewAnnouncementExcel(event){
+          const file=event.target.files?.[0]; if(!file) return;
+          if(!window.XLSX){announcementStatus('Pustaka Excel belum termuat. Muat ulang halaman.','error');return;}
+          const reader=new FileReader(); reader.onload=e=>{try{
+            const wb=XLSX.read(e.target.result,{type:'array'}); const ws=wb.Sheets[wb.SheetNames[0]]; const raw=XLSX.utils.sheet_to_json(ws,{defval:'',raw:false});
+            if(!raw.length) throw new Error('File Excel kosong.');
+            const norm=k=>String(k).trim().toLowerCase().replace(/[ _-]+/g,'');
+            announcementRows=raw.map((r,i)=>{const o={}; Object.keys(r).forEach(k=>o[norm(k)]=r[k]); const nisn=String(o.nisn||o.nis||'').trim().replace(/\.0$/,''); if(!/^\d{5,20}$/.test(nisn)) throw new Error('NISN pada baris '+(i+2)+' tidak valid.'); const materiGabung=String(o.kekuranganmateri||o.kekurangan||'').trim(); const materials=materiGabung ? materiGabung.split(/[,;\n\r]+/).map(v=>v.trim()).filter(Boolean) : [o.materi1,o.materi2,o.materi3,o.materi4].map(v=>String(v||'').trim()).filter(Boolean); const status=String(o.status||'Belum Tuntas').trim().toLowerCase().replace(/\s+/g,' '); if(!['tuntas','belum tuntas','belumtuntas'].includes(status)) throw new Error('Status pada baris '+(i+2)+' harus Tuntas atau Belum Tuntas.'); return {nisn,materials,status:status==='tuntas'?'Tuntas':'Belum Tuntas',pesan:String(o.pesan||o.catatan||'').trim()};});
+            const seen=new Set(); for(const r of announcementRows){if(seen.has(r.nisn)) throw new Error('NISN duplikat ditemukan: '+r.nisn);seen.add(r.nisn);}
+            document.getElementById('announcement-preview').innerHTML='<div class="overflow-x-auto"><table class="w-full border-collapse"><thead><tr class="bg-slate-100"><th class="p-2 text-left">NISN</th><th class="p-2 text-left">Kekurangan</th><th class="p-2 text-left">Status</th><th class="p-2 text-left">Catatan</th></tr></thead><tbody>'+announcementRows.slice(0,8).map(r=>'<tr class="border-b"><td class="p-2">'+r.nisn+'</td><td class="p-2">'+(r.materials.join(', ')||'-')+'</td><td class="p-2">'+r.status+'</td><td class="p-2">'+r.pesan+'</td></tr>').join('')+'</tbody></table></div><p class="mt-2 text-slate-500">Menampilkan maksimal 8 dari '+announcementRows.length+' baris.</p>';
+            document.getElementById('announcement-preview-wrap').classList.remove('hidden'); announcementStatus('File terbaca: '+announcementRows.length+' siswa. Periksa pratinjau sebelum menyimpan.','success');
+          }catch(err){announcementRows=[];document.getElementById('announcement-preview-wrap').classList.add('hidden');announcementStatus(err.message||'Gagal membaca Excel.','error');}}; reader.readAsArrayBuffer(file);
+        }
+        async function importAnnouncementExcel(){
+          if(!announcementRows.length){announcementStatus('Pilih dan periksa file Excel terlebih dahulu.','error');return;}
+          const btn=document.getElementById('announcement-import-btn'); btn.disabled=true; btn.textContent='Memproses...';
+          try{
+            const {data:{user},error:authErr}=await stemgaSupabase.auth.getUser(); if(authErr||!user) throw new Error('Sesi login guru tidak ditemukan. Silakan keluar dan login kembali.');
+            const {data:teacher,error:teacherErr}=await stemgaSupabase.from('profiles').select('role').eq('id',user.id).single();
+            if(teacherErr||!teacher||teacher.role!=='teacher') throw new Error('Akun yang login tidak memiliki peran guru. Impor dibatalkan.');
+            const nisns=announcementRows.map(r=>r.nisn);
+            const {data:profiles,error:profileErr}=await stemgaSupabase.from('profiles').select('id,nis').in('nis',nisns);
+            if(profileErr) throw new Error('Gagal mencocokkan NISN dengan profil siswa: '+profileErr.message);
+            const profileMap=new Map((profiles||[]).map(p=>[String(p.nis).trim(),p]));
+            const missing=nisns.filter(n=>!profileMap.has(n)); if(missing.length) throw new Error('NISN tidak ditemukan di database profil CBT ('+missing.length+'): '+missing.slice(0,10).join(', ')+(missing.length>10?' dan lainnya':'' )+'. Tidak ada data yang disimpan.');
+            const payload=announcementRows.map(r=>({student_id:profileMap.get(r.nisn).id,kekurangan_materi:r.materials,status:r.status,pesan:r.pesan,published:true,updated_at:new Date().toISOString()}));
+            const {error:saveErr}=await stemgaSupabase.from('pengumuman_siswa').upsert(payload,{onConflict:'student_id'});
+            if(saveErr) throw new Error('Gagal menyimpan. Periksa tabel/RLS Supabase: '+saveErr.message);
+            announcementStatus('Berhasil menyimpan atau memperbarui pengumuman untuk '+payload.length+' siswa.','success');
+          }catch(err){console.error(err);announcementStatus(err.message||'Impor gagal.','error');}
+          finally{btn.disabled=false;btn.textContent='Simpan / Perbarui Pengumuman';}
+        }
 
-async function saveAnnouncementImport() {
-    const status = document.getElementById("announcement-import-status");
-    if (!STEMGA_ANNOUNCEMENT_IMPORT_ROWS.length) {
-        status.textContent = "Belum ada data preview untuk disimpan.";
-        return;
-    }
-    try {
-        const { data: { user } } = await stemgaSupabase.auth.getUser();
-        if (!user || user.id !== window.STEMGA_ANNOUNCEMENT_ADMIN) throw new Error("Akses impor ditolak.");
-        const payload = STEMGA_ANNOUNCEMENT_IMPORT_ROWS.map(r => ({
-            student_id: r.student_id, nisn: r.nisn,
-            kekurangan_materi: r.kekurangan_materi, status: r.status,
-            pesan: r.pesan, updated_by: user.id, published: true,
-            updated_at: new Date().toISOString()
-        }));
-        const { error } = await stemgaSupabase.from("pengumuman_siswa").upsert(payload, { onConflict: "student_id" });
-        if (error) throw error;
-        status.textContent = `Berhasil memublikasikan pengumuman untuk ${payload.length} siswa.`;
-        status.className = "text-xs text-emerald-700 font-bold";
-        STEMGA_ANNOUNCEMENT_IMPORT_ROWS = [];
-        document.getElementById("announcement-preview-wrap").classList.add("hidden");
-        document.getElementById("announcement-excel-file").value = "";
-    } catch (err) {
-        status.textContent = "Gagal menyimpan: " + (err.message || err);
-        status.className = "text-xs text-rose-700 font-bold";
-        console.error(err);
-    }
-}
-
-async function loadStudentAnnouncement(studentId) {
-    const card = document.getElementById("student-announcement-card");
-    if (!card) return;
-    card.classList.remove("hidden");
-    card.innerHTML = `<div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-500">Memuat pengumuman pribadi...</div>`;
-    const { data, error } = await stemgaSupabase.from("pengumuman_siswa")
-        .select("kekurangan_materi,status,pesan,updated_at")
-        .eq("student_id", studentId).eq("published", true).maybeSingle();
-    if (error) {
-        console.error("Pengumuman siswa gagal dimuat:", error);
-        card.innerHTML = `<div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800">Pengumuman belum dapat dimuat. Silakan hubungi sekolah.</div>`;
-        return;
-    }
-    if (!data) {
-        card.innerHTML = `<div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600"><b>Pengumuman Akademik</b><p class="mt-1">Belum ada pengumuman untuk akun ini.</p></div>`;
-        return;
-    }
-    const isComplete = data.status === "Tuntas";
-    const materials = Array.isArray(data.kekurangan_materi) ? data.kekurangan_materi : [];
-    card.innerHTML = `<div class="rounded-2xl border ${isComplete ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50"} p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2"><b class="text-sm text-slate-800">Pengumuman Akademik</b>
-        <span class="rounded-full px-3 py-1 text-[10px] font-extrabold ${isComplete ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">${isComplete ? "TUNTAS" : "BELUM TUNTAS"}</span></div>
-        <div><div class="text-[11px] font-bold text-slate-500 mb-1">Kekurangan Materi</div>
-        ${isComplete ? `<p class="text-sm font-bold text-emerald-700">Selamat! Semua materi sudah tuntas.</p>` :
-            `<ul class="list-disc pl-5 text-xs text-slate-700 space-y-1">${materials.map(m => `<li>${announcementEscape(m)}</li>`).join("")}</ul>`}</div>
-        ${data.pesan ? `<div class="rounded-xl bg-white/80 border border-white p-3"><div class="text-[11px] font-bold text-slate-500 mb-1">Pesan</div><p class="text-xs text-slate-700 whitespace-pre-wrap">${announcementEscape(data.pesan)}</p></div>` : ""}
-    </div>`;
-}
-
-function switchTeacherTab(tabName) {
+        function switchTeacherTab(tabName) {
             activeTeacherTab = tabName;
             const tabs = ['rekap', 'soal', 'projector', 'settings', 'pengumuman'];
             
@@ -3548,11 +3352,10 @@ function switchTeacherTab(tabName) {
                 loadAdminQuestionsForSubject();
             } else if (tabName === 'rekap') {
                 renderStudentResultsRekap();
-                loadCloudResultsForTeacher();
                 } else if (tabName === 'settings') {
     loadExamControls();
             } else if (tabName === 'pengumuman') {
-                loadAnnouncementAdminGuard();
+                resetAnnouncementImport();
             }
         }
 async function loadExamControls() {
@@ -3977,7 +3780,6 @@ function handleTeacherExamChange() {
             tbody.innerHTML = "";
 
             filtered.forEach((log, idx) => {
-                const originalIndex = examResultsLog.indexOf(log);
                 const tr = document.createElement("tr");
                 tr.className = "hover:bg-slate-50/80 transition";
 
@@ -4327,80 +4129,6 @@ function handleTeacherExamChange() {
             });
         }
 
-        async function loadCloudResultsForTeacher() {
-            try {
-                let { data, error } = await stemgaSupabase
-                    .from("results")
-                    .select(`id, score, total_questions, correct_answers, finished_at, violations,
-                        students (name, nis, class_name, rooms (subject, title))`)
-                    .order("finished_at", { ascending: false });
-
-                if (error) {
-                    console.warn("Query rekap cloud dengan violations gagal:", error);
-                    const fallback = await stemgaSupabase
-                        .from("results")
-                        .select(`id, score, total_questions, correct_answers, finished_at,
-                            students (name, nis, class_name, rooms (subject, title))`)
-                        .order("finished_at", { ascending: false });
-                    if (fallback.error) throw fallback.error;
-                    data = (fallback.data || []).map(row => ({...row, violations: null}));
-                }
-
-                examResultsLog = (data || []).map(item => {
-                    const student = item.students || {};
-                    const room = student.rooms || {};
-                    const total = Number(item.total_questions || 0);
-                    const correct = Number(item.correct_answers || 0);
-                    const finished = item.finished_at ? new Date(item.finished_at) : null;
-                    return {
-                        cloudId: item.id || null,
-                        studentName: student.name || "-",
-                        studentId: student.nis || "-",
-                        studentClass: student.class_name || "-",
-                        subjectKey: room.subject || room.title || "-",
-                        subjectTitle: room.title || room.subject || "-",
-                        score: Number(item.score || 0),
-                        correctCount: correct,
-                        wrongCount: Math.max(total - correct, 0),
-                        emptyCount: 0,
-                        violations: item.violations == null ? 0 : Number(item.violations || 0),
-                        timestamp: finished ? finished.toLocaleTimeString("id-ID", {hour:"2-digit",minute:"2-digit"}) : "-",
-                        _cloud: true
-                    };
-                });
-
-                saveExamLogsToStorage();
-                renderStudentResultsRekap();
-                console.log("Rekap CBT dari Supabase:", examResultsLog.length, "data");
-            } catch (error) {
-                console.error("Gagal memuat rekap CBT dari Supabase:", error);
-                renderStudentResultsRekap();
-            }
-        }
-
-        async function persistViolationCountToCloud(nis, violations) {
-            try {
-                if (!nis) return;
-                const { data, error } = await stemgaSupabase
-                    .from("results")
-                    .select(`id, finished_at, students (nis)`)
-                    .order("finished_at", { ascending: false })
-                    .limit(100);
-                if (error) throw error;
-
-                const row = (data || []).find(r => String(r.students?.nis || "") === String(nis));
-                if (!row?.id) return;
-
-                const { error: updateError } = await stemgaSupabase
-                    .from("results")
-                    .update({ violations: Number(violations || 0) })
-                    .eq("id", row.id);
-                if (updateError) throw updateError;
-            } catch (error) {
-                console.warn("Gagal menyimpan jumlah pelanggaran ke cloud:", error);
-            }
-        }
-
         function renderStudentResultsRekap() {
             const tbody = document.getElementById("table-rekap-body");
             const emptyState = document.getElementById("rekap-empty-state");
@@ -4441,7 +4169,6 @@ function handleTeacherExamChange() {
             tbody.innerHTML = "";
 
             filtered.forEach((log, idx) => {
-                const originalIndex = examResultsLog.indexOf(log);
                 const tr = document.createElement("tr");
                 tr.className = "hover:bg-slate-50/80 transition";
 
@@ -4471,7 +4198,7 @@ function handleTeacherExamChange() {
                     </td>
                     <td class="py-3.5 px-3 text-right text-slate-400 font-mono text-[11px] no-print">${log.timestamp || '-'}</td>
                     <td class="py-3.5 px-3 text-center no-print">
-                        <button onclick="deleteSingleRekap(${originalIndex})" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Hapus Rekap Ini">
+                        <button onclick="deleteSingleRekap(${idx})" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Hapus Rekap Ini">
                             <i class="fa-solid fa-trash-can"></i>
                         </button>
                     </td>
@@ -4481,43 +4208,11 @@ function handleTeacherExamChange() {
             });
         }
 
-        async function deleteSingleRekap(index) {
-            const log = examResultsLog[index];
-            if (!log) return;
-
-            showCustomDialog("Hapus Item Rekap", "Apakah Anda yakin ingin menghapus data hasil ujian siswa ini dari tabel dan Supabase?", async () => {
-                try {
-                    if (!log.cloudId) {
-                        showCustomDialog("Hapus Gagal", "ID data Supabase tidak ditemukan. Data tidak dihapus hanya dari tampilan.", null, true);
-                        return;
-                    }
-
-                    const { error: deleteError } = await stemgaSupabase
-                        .from("results")
-                        .delete()
-                        .eq("id", log.cloudId);
-                    if (deleteError) throw deleteError;
-
-                    const { data: checkRow, error: checkError } = await stemgaSupabase
-                        .from("results")
-                        .select("id")
-                        .eq("id", log.cloudId)
-                        .maybeSingle();
-                    if (checkError) throw checkError;
-
-                    if (checkRow) {
-                        showCustomDialog("Hapus Gagal", "Data masih ada di Supabase. Policy DELETE/RLS tabel results belum mengizinkan penghapusan.", null, true);
-                        return;
-                    }
-
-                    examResultsLog.splice(index, 1);
-                    saveExamLogsToStorage();
-                    renderStudentResultsRekap();
-                    showCustomDialog("Hapus Berhasil", "Data rekap sudah benar-benar terhapus dari Supabase dan tidak akan kembali saat refresh.", null, true);
-                } catch (error) {
-                    console.error("Delete rekap error:", error);
-                    showCustomDialog("Hapus Gagal", "Supabase menolak penghapusan data. Cek policy DELETE/RLS tabel results.", null, true);
-                }
+        function deleteSingleRekap(index) {
+            showCustomDialog("Hapus Item Rekap", "Apakah Anda yakin ingin menghapus data hasil ujian siswa ini dari tabel rekap?", () => {
+                examResultsLog.splice(index, 1);
+                saveExamLogsToStorage();
+                renderStudentResultsRekap();
             });
         }
 
@@ -5094,30 +4789,6 @@ console.log("ROOM CODE UNTUK AMBIL SOAL =", room?.room_code);
 
     const grading = gradingResult[0];
 
-    // Server tetap menjadi sumber nilai resmi.
-    reviewServerCorrectCount = Number(grading.correct_answers || 0);
-
-    // Ambil SALINAN SOAL YANG DIPAKAI SERVER untuk Pembahasan.
-    // Ujian/soal siswa tidak diubah; ini hanya untuk menentukan benar/salah
-    // per nomor dengan sumber yang sama seperti RPC grading.
-    reviewServerQuestions = [];
-    try {
-        const { data: serverQs, error: serverQsError } =
-            await stemgaSupabase
-                .from("questions")
-                .select("question_number,question_text,option_a,option_b,option_c,option_d,correct_answer,explanation")
-                .eq("room_id", (await stemgaSupabase.from("rooms").select("id").eq("room_code", roomCode || "STEMGA1").single()).data?.id)
-                .order("question_number", { ascending: true });
-
-        if (!serverQsError && Array.isArray(serverQs)) {
-            reviewServerQuestions = serverQs;
-        } else {
-            console.warn("Pembahasan: soal server tidak dapat diambil", serverQsError);
-        }
-    } catch (reviewFetchError) {
-        console.warn("Pembahasan: gagal mengambil soal server", reviewFetchError);
-    }
-
     const correctCount = Number(
         grading.correct_answers || 0
     );
@@ -5158,8 +4829,6 @@ console.log("ROOM CODE UNTUK AMBIL SOAL =", room?.room_code);
 
             examResultsLog.push(resultRecord);
             saveExamLogsToStorage();
-
-            await persistViolationCountToCloud(studentData.id, antiCheatViolations);
 
 // Kirim hasil ujian ke monitoring live/proktor
 
@@ -5214,109 +4883,12 @@ console.log("ROOM CODE UNTUK AMBIL SOAL =", room?.room_code);
 
             if (modal.classList.contains("hidden")) {
                 list.innerHTML = "";
-                const resultExitBtn = document.getElementById("btn-student-exit-system");
-                if (resultExitBtn) resultExitBtn.classList.add("hidden");
                 const optionLabels = ["A", "B", "C", "D"];
 
-                // Tentukan apakah correct_answer server 0-based atau 1-based
-                // dengan mencocokkan JUMLAH BENAR resmi dari RPC.
-                let serverAnswerMode = "zero";
-                if (reviewServerQuestions.length && reviewServerCorrectCount !== null) {
-                    let zeroCorrect = 0;
-                    let oneCorrect = 0;
-
-                    reviewServerQuestions.forEach((sq, n) => {
-                        const idx = n;
-                        const ua = userAnswers[idx];
-                        if (ua === undefined || ua === null || ua === "") return;
-
-                        const raw = Number(sq.correct_answer);
-                        if (Number.isFinite(raw)) {
-                            if (ua === raw) zeroCorrect++;
-                            if (ua === raw - 1) oneCorrect++;
-                        }
-                    });
-
-                    if (oneCorrect === reviewServerCorrectCount && zeroCorrect !== reviewServerCorrectCount) {
-                        serverAnswerMode = "one";
-                    } else if (zeroCorrect === reviewServerCorrectCount) {
-                        serverAnswerMode = "zero";
-                    } else if (oneCorrect === reviewServerCorrectCount) {
-                        serverAnswerMode = "one";
-                    }
-                }
-
                 currentQuestions.forEach((q, idx) => {
-                    const userAnsOriginal = userAnswers[idx];
-                    const isAnswered = userAnsOriginal !== undefined && userAnsOriginal !== null && userAnsOriginal !== "";
-                    const serverQ = reviewServerQuestions[idx];
-
-                    // Jawaban siswa tetap berasal dari pilihan yang benar-benar tampil/diklik.
-                    const selectedText = q.reviewSelectedText !== undefined
-                        ? String(q.reviewSelectedText)
-                        : "";
-
-                    const selectedVisibleIndex = isAnswered
-                        ? q.options.findIndex(v => String(v) === selectedText)
-                        : -1;
-
-                    const userLabel = isAnswered
-                        ? (selectedVisibleIndex >= 0
-                            ? `${optionLabels[selectedVisibleIndex]}. ${selectedText}`
-                            : selectedText)
-                        : "Tidak Dijawab";
-
-                    let isCorrect = false;
-                    let correctText = "";
-                    let correctVisibleIndex = -1;
-
-                    if (serverQ) {
-                        const raw = Number(serverQ.correct_answer);
-                        const serverCorrectIndex = serverAnswerMode === "one" ? raw - 1 : raw;
-                        const serverOptions = [
-                            serverQ.option_a ?? "",
-                            serverQ.option_b ?? "",
-                            serverQ.option_c ?? "",
-                            serverQ.option_d ?? ""
-                        ];
-
-                        correctText = serverOptions[serverCorrectIndex] !== undefined
-                            ? String(serverOptions[serverCorrectIndex])
-                            : "";
-
-                        // INI inti perbaikannya: status BENAR/SALAH mengikuti
-                        // indeks yang dipakai server grading, bukan tebakan dari tampilan.
-                        if (isAnswered && Number.isFinite(raw)) {
-                            isCorrect = serverAnswerMode === "one"
-                                ? Number(userAnsOriginal) === raw - 1
-                                : Number(userAnsOriginal) === raw;
-                        }
-
-                        // Label kunci ditampilkan dari data soal server.
-                        correctVisibleIndex = q.options.findIndex(v => String(v) === correctText);
-                        if (correctVisibleIndex < 0 && correctText) {
-                            // Bila teks soal lokal dan server berbeda, tetap tampilkan kunci server.
-                            correctVisibleIndex = -1;
-                        }
-                    } else {
-                        // Fallback hanya jika soal server tidak tersedia.
-                        const originalOptions = Array.isArray(q.originalOptions) && q.originalOptions.length
-                            ? q.originalOptions
-                            : q.options;
-                        const raw = Number(q.answer);
-                        const correctOriginalIndex = raw;
-                        correctText = originalOptions[correctOriginalIndex] !== undefined
-                            ? String(originalOptions[correctOriginalIndex])
-                            : "";
-                        isCorrect = isAnswered && selectedText === correctText;
-                        correctVisibleIndex = q.options.findIndex(v => String(v) === correctText);
-                    }
-
-                    const correctLabel = correctText
-                        ? (correctVisibleIndex >= 0
-                            ? `${optionLabels[correctVisibleIndex]}. ${correctText}`
-                            : correctText)
-                        : "Kunci tidak tersedia";
+                    const userAns = userAnswers[idx];
+                    const isCorrect = (userAns === q.answer);
+                    const isAnswered = (userAns !== undefined);
 
                     const card = document.createElement("div");
                     card.className = `p-4 rounded-2xl border ${isCorrect ? 'bg-emerald-50/60 border-emerald-200' : (isAnswered ? 'bg-rose-50/60 border-rose-200' : 'bg-slate-50 border-slate-200')} space-y-2`;
@@ -5330,8 +4902,8 @@ console.log("ROOM CODE UNTUK AMBIL SOAL =", room?.room_code);
                         </div>
                         <p class="font-bold text-slate-800 leading-snug">${q.question}</p>
                         <div class="text-[11px] space-y-1 pt-1">
-                            <div>Jawaban Anda: <b class="${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${userLabel}</b></div>
-                            <div>Kunci Benar: <b class="text-emerald-700">${correctLabel}</b></div>
+                            <div>Jawaban Anda: <b class="${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${isAnswered ? optionLabels[userAns] + '. ' + q.options[userAns] : 'Tidak Dijawab'}</b></div>
+                            <div>Kunci Benar: <b class="text-emerald-700">${optionLabels[q.answer]}. ${q.options[q.answer]}</b></div>
                         </div>
                         ${q.explanation ? `<div class="text-[11px] text-slate-600 bg-white p-2.5 rounded-xl border border-slate-200 mt-1"><b>Pembahasan:</b> ${q.explanation}</div>` : ''}
                     `;
@@ -5342,71 +4914,12 @@ console.log("ROOM CODE UNTUK AMBIL SOAL =", room?.room_code);
                 modal.classList.remove("hidden");
             } else {
                 modal.classList.add("hidden");
-                const resultExitBtn = document.getElementById("btn-student-exit-system");
-                if (resultExitBtn) resultExitBtn.classList.remove("hidden");
             }
         }
 
         function restartExamSession() {
             document.getElementById("view-student-result")?.classList.add("hidden");
             document.getElementById("view-student-login")?.classList.remove("hidden");
-        }
-
-        async function exitStudentSystem() {
-            try {
-                // Hentikan seluruh aktivitas sesi siswa.
-                isExamActive = false;
-                if (timerInterval) clearInterval(timerInterval);
-                timerInterval = null;
-                stopStudentHeartbeat();
-
-                // Tutup pembahasan jika masih terbuka.
-                document.getElementById("modal-review")?.classList.add("hidden");
-
-                // Keluar dari akun siswa di Supabase.
-                const { error } = await stemgaSupabase.auth.signOut();
-                if (error) throw error;
-
-                // Bersihkan state sesi siswa, tanpa menyentuh bank soal maupun rekap Guru.
-                currentSessionId = null;
-                studentData = { name: "", id: "", class: "" };
-                currentQuestions = [];
-                currentQuestionIndex = 0;
-                userAnswers = {};
-                flaggedQuestions = {};
-                reviewServerCorrectCount = null;
-                reviewServerQuestions = [];
-                antiCheatViolations = 0;
-                currentSubjectKey = "";
-
-                // Reset tampilan ke halaman login siswa.
-                document.getElementById("view-student-result")?.classList.add("hidden");
-                document.getElementById("view-student-exam")?.classList.add("hidden");
-                document.getElementById("view-student-login")?.classList.remove("hidden");
-                document.getElementById("student-auth-box")?.classList.remove("hidden");
-                document.getElementById("student-exam-panel")?.classList.add("hidden");
-                document.querySelector('#view-student-login form[onsubmit="handleStartExam(event)"]')?.classList.add("hidden");
-
-                ["student-login-email", "student-login-password", "input-student-name", "input-student-id", "input-student-class"].forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el) el.value = "";
-                });
-
-                const msg = document.getElementById("student-login-message");
-                if (msg) {
-                    msg.textContent = "Sistem telah keluar. Silakan login kembali jika ingin mengikuti ujian lain.";
-                    msg.className = "text-sm text-center font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-xl p-3";
-                    msg.classList.remove("hidden");
-                }
-
-                const exitBtn = document.getElementById("btn-student-exit-system");
-                if (exitBtn) exitBtn.classList.add("hidden");
-
-                showCustomDialog("Keluar Sistem", "Anda telah keluar dari sistem CBT. Terima kasih.", null, true);
-            } catch (error) {
-                console.error("Logout siswa error:", error);
-                showCustomDialog("Keluar Gagal", "Sistem belum berhasil keluar. Silakan coba lagi.", null, true);
-            }
         }
 
         function initAntiCheatListener() {
