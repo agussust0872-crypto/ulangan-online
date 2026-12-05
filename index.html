@@ -1329,7 +1329,7 @@ async function loadPortalContent(menuKey){
     return `<div class="cms-item">
     <div class="flex items-start justify-between gap-3"><div><span class="cms-label">${escapeHtml(portalContentLabels[menuKey]?.title||menuKey)}</span><input id="pc-title-${x.id}" class="cms-input" value="${escapeHtmlAttr(x.title||'')}" placeholder="${escapeHtmlAttr(portalContentLabels[menuKey]?.placeholder||'Judul')}"></div><span class="text-[10px] font-black px-2 py-1 rounded-full ${x.is_published?'bg-emerald-100 text-emerald-700':'bg-slate-100 text-slate-500'}">${x.is_published?'TERBIT':'DRAFT'}</span></div>
     ${mediaExtra}
-    <div class="grid md:grid-cols-2 gap-3 mt-3"><div><span class="cms-label">Deskripsi</span><textarea id="pc-desc-${x.id}" class="cms-input" rows="3">${escapeHtml(x.description||'')}</textarea></div><div><span class="cms-label">URL / Link</span><input id="pc-link-${x.id}" class="cms-input" value="${escapeHtmlAttr(x.link_url||'')}" placeholder="https://..."><span class="cms-label mt-2">URL Gambar (opsional)</span><input id="pc-image-${x.id}" class="cms-input" value="${escapeHtmlAttr(x.image_url||'')}" placeholder="https://..."></div></div>
+    <div class="grid md:grid-cols-2 gap-3 mt-3"><div><span class="cms-label">Deskripsi</span><textarea id="pc-desc-${x.id}" class="cms-input" rows="3">${escapeHtml(x.description||'')}</textarea></div><div><span class="cms-label">URL / Link</span><input id="pc-link-${x.id}" class="cms-input" value="${escapeHtmlAttr(x.link_url||'')}" placeholder="https://...">${menuKey==='download'?`<span class="cms-label mt-3">Upload PDF (opsional)</span><input id="pc-pdf-${x.id}" type="file" accept="application/pdf,.pdf" class="cms-input" onchange="uploadPortalPdf('${x.id}')"><p id="pc-pdf-status-${x.id}" class="text-xs text-slate-500 mt-1">Pilih PDF untuk mengunggah ke Supabase Storage. Setelah selesai, klik Simpan.</p>${x.link_url&&/\.pdf($|[?#])/i.test(x.link_url)?`<a class="inline-block text-xs font-bold text-indigo-700 underline mt-1" href="${escapeHtmlAttr(x.link_url)}" target="_blank" rel="noopener">Lihat PDF yang tersimpan</a>`:''}`:''}<span class="cms-label mt-2">URL Gambar (opsional)</span><input id="pc-image-${x.id}" class="cms-input" value="${escapeHtmlAttr(x.image_url||'')}" placeholder="https://..."></div></div>
     <div class="mt-3"><span class="cms-label">Isi tambahan / HTML sederhana</span><textarea id="pc-content-${x.id}" class="cms-input" rows="5">${escapeHtml(x.content_html||'')}</textarea></div>
     <div class="grid grid-cols-2 gap-3 mt-3"><div><span class="cms-label">Urutan</span><input id="pc-order-${x.id}" type="number" class="cms-input" value="${x.sort_order??0}"></div><label class="flex items-center gap-2 text-sm font-bold mt-6"><input id="pc-pub-${x.id}" type="checkbox" ${x.is_published?'checked':''} class="w-4 h-4"> Tampilkan di website siswa</label></div>
     <div class="flex gap-2 flex-wrap mt-4"><button onclick="savePortalContent('${menuKey}','${x.id}')" class="px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-black">💾 Simpan</button><button onclick="deletePortalContent('${x.id}','${menuKey}')" class="px-3 py-2 rounded-lg bg-red-50 text-red-700 text-xs font-black">Hapus</button></div>
@@ -1342,6 +1342,24 @@ async function newPortalContent(menuKey){
     if(menuKey==='media'){payload.media_category='Umum';payload.media_type='PowerPoint';}
     const {error}=await db.from('portal_content').insert(payload);if(error)throw error;loadPortalContent(menuKey);
   }catch(e){alert(e.message)}
+}
+async function uploadPortalPdf(id){
+  const input=document.getElementById('pc-pdf-'+id),status=document.getElementById('pc-pdf-status-'+id);
+  const file=input?.files?.[0]; if(!file)return;
+  try{
+    if(file.type!=='application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) throw new Error('Pilih file PDF yang valid.');
+    if(file.size>25*1024*1024) throw new Error('Ukuran PDF maksimal 25 MB.');
+    const db=await cmsClient();
+    status.textContent='Mengunggah PDF...'; status.className='text-xs text-indigo-600 mt-1';
+    const safeName=file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'_').replace(/^\.+/,'');
+    const path='download/'+id+'/'+Date.now()+'-'+safeName;
+    const {error:upErr}=await db.storage.from('stemga-download').upload(path,file,{contentType:'application/pdf',upsert:false});
+    if(upErr)throw upErr;
+    const {data}=db.storage.from('stemga-download').getPublicUrl(path);
+    document.getElementById('pc-link-'+id).value=data.publicUrl;
+    status.textContent='✅ PDF berhasil diunggah. Klik Simpan untuk menerbitkan tautannya.';
+    status.className='text-xs text-emerald-700 font-bold mt-1';
+  }catch(e){status.textContent='Gagal upload: '+e.message;status.className='text-xs text-red-600 font-bold mt-1';}
 }
 async function savePortalContent(menuKey,id){
   try{
@@ -1678,7 +1696,7 @@ function escapeHtmlAttr(v){return escapeHtml(v)}
     if(menuKey==='game'){
       grid.innerHTML=data.map((r,i)=>`<article class="stemga-game-card">${r.image_url?`<img src="${escAttr(r.image_url)}" alt="${escAttr(r.title||'Game STEMGA')}" style="width:100%;height:170px;object-fit:cover" onerror="this.style.display='none'">`:`<div class="game-cover">🎮</div>`}<div class="game-body"><div class="text-xs font-black uppercase tracking-widest text-indigo-300">GAME EDUKASI STEMGA</div><h3 class="text-xl font-black mt-2">${esc(r.title||'Game Edukasi')}</h3><p class="text-slate-300 mt-2">${esc(r.description||'')}</p>${r.content_html?`<div class="text-slate-300 text-sm mt-3">${r.content_html}</div>`:''}<button type="button" class="stemga-game-btn mt-5" onclick="startStemgaComponentGame()">🎮 Mulai Game</button></div></article>`).join('');
     } else {
-      grid.innerHTML=data.map((r,i)=>`<article class="portal-dynamic-card">${r.image_url?`<img src="${escAttr(r.image_url)}" alt="${escAttr(r.title||'')}" class="portal-card-image" onerror="this.style.display='none'">`:''}<div class="portal-card-body"><h3>${esc(r.title||'')}</h3><p>${esc(r.description||'')}</p>${r.content_html?`<div class="portal-card-content">${r.content_html}</div>`:''}${r.link_url?`<a href="${escAttr(r.link_url)}" target="_blank" rel="noopener" class="portal-card-link">${menuKey==='download'?'⬇️ Download File':'Buka / Lihat →'}</a>`:''}</div></article>`).join('');
+      grid.innerHTML=data.map((r,i)=>`<article class="portal-dynamic-card">${r.image_url?`<img src="${escAttr(r.image_url)}" alt="${escAttr(r.title||'')}" class="portal-card-image" onerror="this.style.display='none'">`:''}<div class="portal-card-body"><h3>${esc(r.title||'')}</h3><p>${esc(r.description||'')}</p>${r.content_html?`<div class="portal-card-content">${r.content_html}</div>`:''}${r.link_url?`${menuKey==='download'&&/\.pdf($|[?#])/i.test(r.link_url)?`<div class="mt-3 rounded-xl overflow-hidden border border-slate-200 bg-slate-50"><iframe src="${escAttr(r.link_url)}#toolbar=1&navpanes=0" title="Pratinjau ${escAttr(r.title||'PDF')}" loading="lazy" style="width:100%;height:420px;border:0" ></iframe></div>`:''}<a href="${escAttr(r.link_url)}" target="_blank" rel="noopener" class="portal-card-link">${menuKey==='download'?'⬇️ Buka / Download PDF':'Buka / Lihat →'}</a>`:''}</div></article>`).join('');
     }
   }
 
