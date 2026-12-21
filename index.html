@@ -943,7 +943,7 @@ body>header #homePortalSubtitle{color:#b9ddf4!important}
             <div class="flex flex-wrap gap-2 mb-3"><button onclick="loadAttendanceRoster()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold">Muat Siswa</button><button onclick="saveAttendance()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold">Simpan Absensi Manual</button></div>
             <div class="bg-slate-900 text-white rounded-2xl p-4 mb-4">
               <div class="flex flex-wrap items-center justify-between gap-2"><div><h4 class="font-black text-lg">📷 Scan Barcode: Kamera Depan Laptop Guru</h4><p class="text-xs text-slate-300 mt-1">Gunakan kamera depan laptop guru. Jika siswa tidak membawa kartu barcode, masukkan NISN secara manual pada kolom di samping.</p></div><div class="flex gap-2"><button type="button" onclick="startAttendanceScanner()" class="px-4 py-2 rounded-xl bg-emerald-500 text-white font-bold">Aktifkan Kamera</button><button type="button" onclick="stopAttendanceScanner()" class="px-4 py-2 rounded-xl bg-slate-600 text-white font-bold">Matikan</button></div></div>
-              <div class="grid md:grid-cols-2 gap-3 mt-3 items-start"><div class="bg-black rounded-xl overflow-hidden min-h-40 flex items-center justify-center"><video id="attScanVideo" class="hidden w-full max-h-72 object-contain" autoplay muted playsinline></video><p id="attCameraPlaceholder" class="text-slate-300 text-sm p-4">Kamera belum diaktifkan.</p></div><div><p id="attScanStatus" class="text-sm text-slate-200" aria-live="polite">Pilih kelas, lalu aktifkan kamera depan laptop. Alternatif: ketik NISN siswa secara manual.</p><div class="mt-3"><label for="attManualCode" class="block text-xs font-bold text-slate-200 mb-1">Input NISN manual (jika tidak membawa barcode)</label><div class="flex flex-wrap gap-2"><input id="attManualCode" inputmode="numeric" autocomplete="off" placeholder="Ketik NISN siswa, lalu tekan Enter atau tombol Catat NISN" onkeydown="if(event.key==='Enter'){event.preventDefault();submitAttendanceCode();}" class="min-w-0 flex-1 rounded-xl p-3 text-slate-900"><button type="button" onclick="submitAttendanceCode()" class="px-4 py-3 rounded-xl bg-indigo-500 font-bold">Catat NISN</button></div><p class="text-xs text-slate-400 mt-2">NISN manual akan dicocokkan dengan data siswa pada <b>profiles.nis</b>. Scanner barcode USB juga tetap dapat digunakan dengan mengetik hasil scan ke kolom ini.</p></div><div id="attLastScan" class="mt-3 rounded-xl bg-slate-800 p-3 text-sm">Belum ada barcode dipindai.</div></div></div>
+              <div class="grid md:grid-cols-2 gap-3 mt-3 items-start"><div class="bg-black rounded-xl overflow-hidden min-h-40 flex items-center justify-center"><video id="attScanVideo" class="hidden w-full max-h-72 object-contain" autoplay muted playsinline></video><p id="attCameraPlaceholder" class="text-slate-300 text-sm p-4">Kamera belum diaktifkan.</p></div><div><p id="attScanStatus" class="text-sm text-slate-200" aria-live="polite">Pilih kelas, lalu aktifkan kamera depan laptop. Alternatif: ketik NISN siswa secara manual.</p><div class="mt-3"><label for="attManualCode" class="block text-xs font-bold text-slate-200 mb-1">Input NISN manual (jika tidak membawa barcode)</label><div class="flex flex-wrap gap-2"><input id="attManualCode" inputmode="numeric" autocomplete="off" placeholder="Ketik NISN siswa, lalu tekan Enter atau tombol Catat NISN" onkeydown="if(event.key==='Enter'){event.preventDefault();submitAttendanceCode();}" class="min-w-0 flex-1 rounded-xl p-3 text-slate-900"><button type="button" onclick="submitAttendanceCode()" class="px-4 py-3 rounded-xl bg-indigo-500 font-bold">Catat NISN</button></div><p class="text-xs text-slate-400 mt-2">NISN manual akan dicocokkan dengan data siswa pada <b>profiles.nis</b>. Scanner barcode USB juga tetap dapat digunakan dengan mengetik hasil scan ke kolom ini.</p></div><div id="attLastScan" class="mt-3 rounded-xl bg-slate-800 p-3 text-sm">Belum ada barcode dipindai.</div><div class="mt-2 rounded-xl bg-slate-800 p-3"><div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-slate-200">Status pemindaian</span><span id="attScanIndicator" class="inline-flex items-center gap-2 rounded-full bg-slate-700 px-3 py-1 text-xs font-bold text-slate-200"><span class="h-2 w-2 rounded-full bg-slate-400"></span>Belum aktif</span></div><p id="attScanHint" class="mt-2 text-xs text-slate-300">Setelah kamera aktif, arahkan barcode Code 128 ke kotak kamera. Hasil scan akan tampil di sini.</p><div class="mt-3 border-t border-slate-700 pt-2"><div class="text-xs font-bold text-slate-200 mb-1">Riwayat scan sesi ini</div><div id="attScanHistory" class="text-xs text-slate-300">Belum ada siswa yang berhasil dipindai.</div></div></div></div></div>
             </div>
             <p id="attMsg" class="text-sm font-bold mb-3" aria-live="polite"></p>
             <div class="overflow-x-auto bg-white border rounded-2xl"><table class="w-full text-sm"><thead class="bg-slate-100"><tr><th class="p-3 text-left">No.</th><th class="p-3 text-left">Nama Siswa</th><th class="p-3 text-left">NIS</th><th class="p-3 text-left">Status</th><th class="p-3 text-left">Keterangan</th></tr></thead><tbody id="attendanceRoster"><tr><td colspan="5" class="p-4 text-slate-500">Pilih kelas untuk memuat siswa.</td></tr></tbody></table></div>
@@ -1325,71 +1325,107 @@ async function saveAttendance(){
   const {error}=await stemgaSupabase.from('attendance').upsert(rows,{onConflict:'student_id,attendance_date,class_name,session_name'});
   msg.textContent=error?'Gagal menyimpan: '+error.message:`Berhasil menyimpan absensi ${rows.length} siswa.`;
 }
-let attendanceCameraStream=null,attendanceScanActive=false,attendanceLastCode='',attendanceLastAt=0,attendanceScanControls=null,attendanceCodeReader=null;
+let attendanceCameraStream=null,attendanceScanActive=false,attendanceLastCode='',attendanceLastAt=0,attendanceScanControls=null,attendanceCodeReader=null,attendanceScanHistory=[];
+function setAttendanceScanIndicator(mode,text){
+  const el=document.getElementById('attScanIndicator');
+  const hint=document.getElementById('attScanHint');
+  if(!el)return;
+  const styles={
+    active:'bg-emerald-700 text-white',
+    waiting:'bg-amber-600 text-white',
+    error:'bg-rose-700 text-white',
+    off:'bg-slate-700 text-slate-200',
+    success:'bg-emerald-700 text-white'
+  };
+  el.className='inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold '+(styles[mode]||styles.off);
+  const dot=mode==='active'||mode==='success'?'bg-emerald-300':mode==='waiting'?'bg-amber-300':mode==='error'?'bg-rose-300':'bg-slate-400';
+  el.innerHTML='<span class="h-2 w-2 rounded-full '+dot+'"></span>'+text;
+  if(hint)hint.textContent=mode==='active'?'Sedang mencari barcode... Arahkan barcode ke kamera, jaga jarak dan pencahayaan.':text;
+}
+function addAttendanceScanHistory(name,nis,cls){
+  attendanceScanHistory.unshift({name,nis,cls,time:new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'})});
+  attendanceScanHistory=attendanceScanHistory.slice(0,8);
+  const el=document.getElementById('attScanHistory');
+  if(el)el.innerHTML=attendanceScanHistory.map((x,i)=>`<div class="flex flex-wrap justify-between gap-2 py-1 ${i===0?'text-emerald-300 font-bold':''}"><span>${i+1}. ${x.name} • ${x.nis} • ${x.cls}</span><span>${x.time}</span></div>`).join('');
+}
 async function startAttendanceScanner(){
   const status=document.getElementById('attScanStatus');
   const video=document.getElementById('attScanVideo');
   const placeholder=document.getElementById('attCameraPlaceholder');
-  if(!document.getElementById('attClass').value){
-    status.textContent='Pilih kelas terlebih dahulu sebelum memindai.';
-    return;
-  }
-  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-    status.textContent='Kamera tidak dapat diakses. Pastikan portal dibuka melalui HTTPS dan izin kamera diaktifkan.';
-    return;
-  }
+  if(!document.getElementById('attClass').value){status.textContent='Pilih kelas terlebih dahulu sebelum memindai.';return;}
+  if(!navigator.mediaDevices?.getUserMedia){status.textContent='Kamera tidak dapat diakses. Pastikan portal dibuka melalui HTTPS dan izin kamera diaktifkan.';return;}
   try{
     stopAttendanceScanner();
+    setAttendanceScanIndicator('waiting','Menyiapkan kamera');
     status.textContent='Meminta izin kamera depan laptop...';
     attendanceCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'user'},width:{ideal:1280},height:{ideal:720}}});
-    video.srcObject=attendanceCameraStream;
-    video.muted=true; video.autoplay=true; video.playsInline=true;
-    video.classList.remove('hidden'); placeholder.classList.add('hidden');
+    video.srcObject=attendanceCameraStream;video.muted=true;video.autoplay=true;video.playsInline=true;
+    video.classList.remove('hidden');placeholder.classList.add('hidden');
     await video.play();
     attendanceScanActive=true;
-    status.textContent='Kamera depan laptop aktif. Arahkan barcode ke kamera.';
-    if('BarcodeDetector' in window){
-      let detector;
-      try{ detector=new BarcodeDetector({formats:['code_128','ean_13','ean_8','code_39','qr_code']}); }
-      catch(e){ detector=new BarcodeDetector(); }
-      const scanFrame=async()=>{
-        if(!attendanceScanActive || !attendanceCameraStream)return;
-        if(video.readyState>=HTMLMediaElement.HAVE_CURRENT_DATA){
-          try{
-            const codes=await detector.detect(video);
-            if(codes && codes.length){
-              const code=String(codes[0].rawValue||'').trim(),now=Date.now();
-              if(code && (code!==attendanceLastCode || now-attendanceLastAt>2500)){
-                attendanceLastCode=code;attendanceLastAt=now;
-                status.textContent='Barcode terbaca: '+code+'. Memproses kehadiran...';
-                await processAttendanceBarcode(code);
-              }
-            }
-          }catch(e){}
-        }
-        if(attendanceScanActive)requestAnimationFrame(scanFrame);
-      };
-      requestAnimationFrame(scanFrame);
-    }else if(window.ZXingBrowser && window.ZXingBrowser.BrowserMultiFormatReader){
-      attendanceCodeReader=new ZXingBrowser.BrowserMultiFormatReader();
-      attendanceScanControls=await attendanceCodeReader.decodeFromVideoElement(video,async(result,err)=>{
-        if(!attendanceScanActive || !result)return;
-        const code=String(typeof result.getText==='function'?result.getText():result.text||'').trim(),now=Date.now();
-        if(code && (code!==attendanceLastCode || now-attendanceLastAt>2500)){
-          attendanceLastCode=code;attendanceLastAt=now;
-          status.textContent='Barcode terbaca: '+code+'. Memproses kehadiran...';
-          await processAttendanceBarcode(code);
+    setAttendanceScanIndicator('active','Sedang memindai');
+    status.textContent='Kamera aktif. Pemindai sedang mencari barcode Code 128...';
+
+    // ZXing is the primary decoder because BarcodeDetector support for Code 128 varies by browser.
+    if(window.ZXingBrowser?.BrowserMultiFormatReader){
+      const reader=new ZXingBrowser.BrowserMultiFormatReader();
+      attendanceCodeReader=reader;
+      // Decode continuously from the already-open camera stream.
+      attendanceScanControls=await reader.decodeFromVideoElement(video,async(result,err)=>{
+        if(!attendanceScanActive)return;
+        if(result){
+          const code=String(typeof result.getText==='function'?result.getText():result.text||'').trim();
+          const now=Date.now();
+          if(code&&(code!==attendanceLastCode||now-attendanceLastAt>2500)){
+            attendanceLastCode=code;attendanceLastAt=now;
+            setAttendanceScanIndicator('waiting','Barcode terbaca');
+            status.textContent='Barcode terbaca: '+code+'. Memeriksa data siswa...';
+            await processAttendanceBarcode(code);
+          }
         }
       });
-    }else{
-      status.textContent='Kamera aktif, tetapi pembaca barcode belum tersedia. NISN manual tetap bisa digunakan; muat ulang halaman atau gunakan scanner USB.';
+      // Some ZXing versions return controls after starting; keep status visible.
+      setAttendanceScanIndicator('active','Sedang memindai');
+      return;
     }
+
+    // Native fallback when ZXing CDN is blocked.
+    if('BarcodeDetector' in window){
+      let formats=[];
+      try{formats=await BarcodeDetector.getSupportedFormats();}catch(e){}
+      if(formats.includes('code_128')){
+        const detector=new BarcodeDetector({formats:['code_128']});
+        const scanFrame=async()=>{
+          if(!attendanceScanActive)return;
+          if(video.readyState>=HTMLMediaElement.HAVE_CURRENT_DATA){
+            try{
+              const codes=await detector.detect(video);
+              if(codes?.length){
+                const code=String(codes[0].rawValue||'').trim(),now=Date.now();
+                if(code&&(code!==attendanceLastCode||now-attendanceLastAt>2500)){
+                  attendanceLastCode=code;attendanceLastAt=now;
+                  setAttendanceScanIndicator('waiting','Barcode terbaca');
+                  await processAttendanceBarcode(code);
+                }
+              }
+            }catch(e){}
+          }
+          if(attendanceScanActive)requestAnimationFrame(scanFrame);
+        };
+        requestAnimationFrame(scanFrame);
+        setAttendanceScanIndicator('active','Sedang memindai');
+        return;
+      }
+    }
+    setAttendanceScanIndicator('error','Kamera aktif, decoder tidak tersedia');
+    status.textContent='Kamera aktif tetapi modul pembaca barcode tidak tersedia. Periksa koneksi internet atau gunakan input NISN manual.';
   }catch(e){
     attendanceScanActive=false;
     if(attendanceCameraStream){attendanceCameraStream.getTracks().forEach(t=>t.stop());attendanceCameraStream=null;}
     video.srcObject=null;video.classList.add('hidden');placeholder.classList.remove('hidden');
-    const reason=e && e.name ? e.name : (e && e.message ? e.message : 'Tidak diketahui');
-    status.textContent='Kamera gagal dibuka ('+reason+'). Periksa izin kamera Windows/Chrome dan tutup aplikasi lain yang memakai kamera.';
+    setAttendanceScanIndicator('error','Kamera gagal');
+    const reason=e?.name||e?.message||'Tidak diketahui';
+    status.textContent='Kamera gagal dibuka ('+reason+'). Periksa izin kamera Windows/Chrome.';
   }
 }
 function stopAttendanceScanner(){
@@ -1399,7 +1435,7 @@ function stopAttendanceScanner(){
   if(attendanceCameraStream){attendanceCameraStream.getTracks().forEach(t=>t.stop());attendanceCameraStream=null;}
   const video=document.getElementById('attScanVideo');if(video){video.pause();video.srcObject=null;}
   const placeholder=document.getElementById('attCameraPlaceholder');if(placeholder)placeholder.classList.remove('hidden');
-  const status=document.getElementById('attScanStatus');if(status)status.textContent='Kamera dimatikan.';
+  const status=document.getElementById('attScanStatus');if(status)status.textContent='Kamera dimatikan.';setAttendanceScanIndicator('off','Belum aktif');
 }
 
 function focusAttendanceScanner(){const input=document.getElementById('attManualCode');if(input){input.focus();input.select();document.getElementById('attScanStatus').textContent='Siap menerima NISN manual atau hasil scan dari scanner USB.';}}
@@ -1419,10 +1455,11 @@ async function processAttendanceBarcode(code){
   const row={student_id:student.id,attendance_date:date,class_name:cls,session_name:session,status:'hadir',notes:null,recorded_by:user.id};
   const {error:saveError}=await stemgaSupabase.from('attendance').upsert(row,{onConflict:'student_id,attendance_date,class_name,session_name'});
   if(saveError){status.textContent='Gagal menyimpan kehadiran: '+saveError.message;return;}
-  status.textContent='✅ Berhasil: '+student.name+' tercatat HADIR.';last.textContent=`✅ ${student.name} • NISN ${code} • ${cls} • ${date}`;
+  status.textContent='✅ Berhasil: '+student.name+' tercatat HADIR.';last.textContent=`✅ ${student.name} • NISN ${code} • ${cls} • ${date}`;setAttendanceScanIndicator('success','Scan berhasil');addAttendanceScanHistory(student.name,code,cls);
   const msg=document.getElementById('attMsg');if(msg)msg.textContent=`Absensi barcode terakhir: ${student.name}.`;
   const rowEl=document.querySelector(`[data-att-status="${student.id}"]`);if(rowEl)rowEl.value='hadir';
   const nameCell=Array.from(document.querySelectorAll('#attendanceRoster tr')).find(tr=>tr.textContent.includes(student.name));if(nameCell)nameCell.classList.add('bg-emerald-50');
+  if(attendanceScanActive)setTimeout(()=>{if(attendanceScanActive)setAttendanceScanIndicator('active','Sedang memindai');},1800);
   try{const audioCtx=new (window.AudioContext||window.webkitAudioContext)();const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.connect(gain);gain.connect(audioCtx.destination);osc.frequency.value=880;gain.gain.value=.06;osc.start();osc.stop(audioCtx.currentTime+.12);osc.onended=()=>audioCtx.close();}catch(e){}
 }
 window.addEventListener('beforeunload',stopAttendanceScanner);
