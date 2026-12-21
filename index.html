@@ -493,6 +493,22 @@ body>header #homePortalSubtitle{color:#b9ddf4!important}
 @media(max-width:800px){.stemga-about-shell{padding:35px 16px 55px}.stemga-about-hero{grid-template-columns:1fr;min-height:0}.stemga-about-motion{height:340px}.stemga-about-copy h2{font-size:42px}.stemga-about-intro{display:block}.stemga-about-intro p{margin-top:12px}.stemga-about-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.stemga-about-motion *{animation:none!important}}
 </style>
+
+<style id="stemga-attendance-layout-print-fix">
+#teacher-tab-attendance{font-size:16px}
+#teacher-tab-attendance .attendance-roster-scroll{max-height:68vh;min-height:260px;overflow:auto;overscroll-behavior:contain;border-radius:16px;background:#fff}
+#teacher-tab-attendance .attendance-roster-scroll table{min-width:850px;width:100%;font-size:15px}
+#teacher-tab-attendance .attendance-roster-scroll thead{position:sticky;top:0;z-index:2}
+#teacher-tab-attendance #attendanceRoster tr{min-height:56px}
+#teacher-tab-attendance #attendanceRoster td{padding:12px 14px!important}
+#teacher-tab-attendance [data-att-status]{min-width:150px;min-height:44px;font-size:15px;font-weight:800}
+#teacher-tab-attendance [data-att-notes]{min-height:44px;font-size:15px}
+.attendance-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:12px 0}
+.attendance-summary>div{border:1px solid #e2e8f0;border-radius:14px;padding:12px;background:#fff}
+.attendance-summary b{display:block;font-size:24px;line-height:1.2}
+@media(max-width:640px){#teacher-tab-attendance .attendance-roster-scroll{max-height:62vh}#teacher-tab-attendance .attendance-roster-scroll table{min-width:760px}}
+@media print{body *{visibility:hidden!important}#stemgaPrintArea,#stemgaPrintArea *{visibility:visible!important}#stemgaPrintArea{position:absolute;left:0;top:0;width:100%;font-family:Arial,sans-serif;color:#111}#stemgaPrintArea table{width:100%;border-collapse:collapse;font-size:9pt}#stemgaPrintArea th,#stemgaPrintArea td{border:1px solid #333;padding:5px;vertical-align:top}#stemgaPrintArea h1,#stemgaPrintArea h2{margin:4px 0} @page{size:A4 landscape;margin:10mm}}
+</style>
 </head>
 <body class="bg-slate-50 text-slate-800">
 
@@ -940,13 +956,13 @@ body>header #homePortalSubtitle{color:#b9ddf4!important}
               <label class="text-sm font-bold">Kelas<select id="attClass" class="mt-1 w-full border rounded-xl p-3 font-normal" onchange="loadAttendanceRoster()"><option value="">Memuat kelas...</option></select></label>
               <label class="text-sm font-bold">Sesi<input id="attSession" value="Harian" class="mt-1 w-full border rounded-xl p-3 font-normal"></label>
             </div>
-            <div class="flex flex-wrap gap-2 mb-3"><button onclick="loadAttendanceRoster()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold">Muat Siswa</button><button onclick="saveAttendance()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold">Simpan Absensi Manual</button></div>
+            <div class="flex flex-wrap gap-2 mb-3"><button onclick="loadAttendanceRoster()" class="px-4 py-3 rounded-xl bg-indigo-600 text-white font-bold">Muat Siswa</button><button onclick="saveAttendance()" class="px-4 py-3 rounded-xl bg-emerald-600 text-white font-bold">Simpan Absensi</button><button onclick="printAttendanceAgenda()" class="px-4 py-3 rounded-xl bg-amber-500 text-slate-950 font-black">🖨️ Cetak Agenda & Rekap</button></div><div id="attendanceSummary" class="attendance-summary"><div><span class="text-sm text-slate-500">Hadir</span><b class="text-emerald-700">0</b></div><div><span class="text-sm text-slate-500">Tidak Hadir</span><b class="text-rose-700">0</b></div><div><span class="text-sm text-slate-500">Izin</span><b class="text-amber-700">0</b></div><div><span class="text-sm text-slate-500">Sakit</span><b class="text-sky-700">0</b></div><div><span class="text-sm text-slate-500">Belum Diisi</span><b>0</b></div></div>
             <div class="bg-slate-900 text-white rounded-2xl p-4 mb-4">
               <div class="flex flex-wrap items-center justify-between gap-2"><div><h4 class="font-black text-lg">📷 Scan Barcode: Kamera Depan Laptop Guru</h4><p class="text-xs text-slate-300 mt-1">Gunakan kamera depan laptop guru. Jika siswa tidak membawa kartu barcode, masukkan NISN secara manual pada kolom di samping.</p></div><div class="flex gap-2"><button type="button" onclick="startAttendanceScanner()" class="px-4 py-2 rounded-xl bg-emerald-500 text-white font-bold">Aktifkan Kamera</button><button type="button" onclick="stopAttendanceScanner()" class="px-4 py-2 rounded-xl bg-slate-600 text-white font-bold">Matikan</button></div></div>
               <div class="grid md:grid-cols-2 gap-3 mt-3 items-start"><div class="bg-black rounded-xl overflow-hidden min-h-40 flex items-center justify-center"><video id="attScanVideo" class="hidden w-full max-h-72 object-contain" autoplay muted playsinline></video><p id="attCameraPlaceholder" class="text-slate-300 text-sm p-4">Kamera belum diaktifkan.</p></div><div><p id="attScanStatus" class="text-sm text-slate-200" aria-live="polite">Pilih kelas, lalu aktifkan kamera depan laptop. Alternatif: ketik NISN siswa secara manual.</p><div class="mt-3"><label for="attManualCode" class="block text-xs font-bold text-slate-200 mb-1">Input NISN manual (jika tidak membawa barcode)</label><div class="flex flex-wrap gap-2"><input id="attManualCode" inputmode="numeric" autocomplete="off" placeholder="Ketik NISN siswa, lalu tekan Enter atau tombol Catat NISN" onkeydown="if(event.key==='Enter'){event.preventDefault();submitAttendanceCode();}" class="min-w-0 flex-1 rounded-xl p-3 text-slate-900"><button type="button" onclick="submitAttendanceCode()" class="px-4 py-3 rounded-xl bg-indigo-500 font-bold">Catat NISN</button></div><p class="text-xs text-slate-400 mt-2">NISN manual akan dicocokkan dengan data siswa pada <b>profiles.nis</b>. Setelah berhasil, status akan menampilkan TERSIMPAN • INPUT MANUAL. Hasil scan kamera akan menampilkan TERSIMPAN • SCAN BARCODE.</p></div><div id="attLastScan" class="mt-3 rounded-xl bg-slate-800 p-3 text-sm">Belum ada barcode dipindai.</div><div class="mt-2 rounded-xl bg-slate-800 p-3"><div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-slate-200">Status pemindaian</span><span id="attScanIndicator" class="inline-flex items-center gap-2 rounded-full bg-slate-700 px-3 py-1 text-xs font-bold text-slate-200"><span class="h-2 w-2 rounded-full bg-slate-400"></span>Belum aktif</span></div><p id="attScanHint" class="mt-2 text-xs text-slate-300">Setelah kamera aktif, arahkan barcode Code 128 ke kotak kamera. Hasil scan akan tampil di sini.</p><div class="mt-3 border-t border-slate-700 pt-2"><div class="text-xs font-bold text-slate-200 mb-1">Riwayat scan sesi ini</div><div id="attScanHistory" class="text-xs text-slate-300">Belum ada siswa yang berhasil dipindai.</div></div></div></div></div>
             </div>
             <p id="attMsg" class="text-sm font-bold mb-3" aria-live="polite"></p>
-            <div class="overflow-x-auto bg-white border rounded-2xl"><table class="w-full text-sm"><thead class="bg-slate-100"><tr><th class="p-3 text-left">No.</th><th class="p-3 text-left">Nama Siswa</th><th class="p-3 text-left">NIS</th><th class="p-3 text-left">Status</th><th class="p-3 text-left">Keterangan</th></tr></thead><tbody id="attendanceRoster"><tr><td colspan="5" class="p-4 text-slate-500">Pilih kelas untuk memuat siswa.</td></tr></tbody></table></div>
+            <div class="attendance-roster-scroll border"><table><thead class="bg-slate-100"><tr><th class="p-3 text-left">No.</th><th class="p-3 text-left">Nama Siswa</th><th class="p-3 text-left">NISN</th><th class="p-3 text-left">Status Kehadiran</th><th class="p-3 text-left">Keterangan</th></tr></thead><tbody id="attendanceRoster"><tr><td colspan="5" class="p-4 text-slate-500">Pilih kelas untuk memuat siswa.</td></tr></tbody></table></div>
           </section>
 
           <section id="teacher-tab-journal" class="hidden">
@@ -1313,17 +1329,21 @@ async function loadAttendanceRoster(){
   const {data:existing,error:readError}=await stemgaSupabase.from('attendance').select('student_id,status,notes').eq('attendance_date',date).eq('class_name',cls).eq('session_name',session);
   if(readError){msg.textContent='Gagal memuat absensi lama: '+readError.message;}
   const old=Object.fromEntries((existing||[]).map(x=>[x.student_id,x]));
-  body.innerHTML=attendanceStudents.map((st,i)=>{const row=old[st.id]||{};return `<tr class="border-t"><td class="p-3">${i+1}</td><td class="p-3 font-semibold">${escapeHtml(st.name)}</td><td class="p-3">${escapeHtml(st.nis||'-')}</td><td class="p-3"><select data-att-status="${st.id}" class="border rounded-lg p-2"><option value="hadir" ${(!row.status||row.status==='hadir')?'selected':''}>Hadir</option><option value="izin" ${row.status==='izin'?'selected':''}>Izin</option><option value="sakit" ${row.status==='sakit'?'selected':''}>Sakit</option><option value="alpa" ${row.status==='alpa'?'selected':''}>Alpa</option></select></td><td class="p-3"><input data-att-notes="${st.id}" value="${escapeHtml(row.notes||'')}" placeholder="Keterangan" class="border rounded-lg p-2 w-full min-w-32"></td></tr>`;}).join('');
-  msg.textContent=`${attendanceStudents.length} siswa dimuat untuk kelas ${cls}.`;
+  body.innerHTML=attendanceStudents.map((st,i)=>{const row=old[st.id]||{};const status=row.status||'';return `<tr class="border-t"><td>${i+1}</td><td class="font-bold">${escapeHtml(st.name)}</td><td>${escapeHtml(st.nis||'-')}</td><td><select data-att-status="${st.id}" class="border-2 rounded-xl p-2 bg-white" onchange="updateAttendanceSummary()"><option value="" ${!status?'selected':''}>Belum diisi</option><option value="hadir" ${status==='hadir'?'selected':''}>HADIR</option><option value="alpa" ${status==='alpa'?'selected':''}>TIDAK HADIR / ALPA</option><option value="izin" ${status==='izin'?'selected':''}>IZIN</option><option value="sakit" ${status==='sakit'?'selected':''}>SAKIT</option></select></td><td><input data-att-notes="${st.id}" value="${escapeHtml(row.notes||'')}" placeholder="Keterangan" class="border-2 rounded-xl p-2 w-full min-w-40"></td></tr>`;}).join('');
+  updateAttendanceSummary();
+  msg.textContent=`${attendanceStudents.length} siswa dimuat untuk kelas ${cls}. Pilih status setiap siswa, lalu klik Simpan Absensi.`;
 }
 async function saveAttendance(){
   const cls=document.getElementById('attClass').value,date=document.getElementById('attDate').value||stemgaToday(),session=document.getElementById('attSession').value.trim()||'Harian',msg=document.getElementById('attMsg');
   if(!cls||!attendanceStudents.length){msg.textContent='Pilih kelas dan muat daftar siswa terlebih dahulu.';return;}
   const {data:{user},error:userError}=await stemgaSupabase.auth.getUser();if(userError||!user){msg.textContent='Sesi login tidak ditemukan. Silakan login ulang.';return;}
-  const rows=attendanceStudents.map(st=>({student_id:st.id,attendance_date:date,class_name:cls,session_name:session,status:document.querySelector(`[data-att-status="${st.id}"]`)?.value||'hadir',notes:document.querySelector(`[data-att-notes="${st.id}"]`)?.value.trim()||null,recorded_by:user.id}));
+  const rows=attendanceStudents.map(st=>({student:st, status:document.querySelector(`[data-att-status="${st.id}"]`)?.value||'', notes:document.querySelector(`[data-att-notes="${st.id}"]`)?.value.trim()||null}));
+  const pending=rows.filter(x=>x.status).map(x=>({student_id:x.student.id,attendance_date:date,class_name:cls,session_name:session,status:x.status,notes:x.notes,recorded_by:user.id}));
+  if(!pending.length){msg.textContent='Belum ada status yang dipilih. Pilih Hadir, Tidak Hadir, Izin, atau Sakit.';return;}
   msg.textContent='Menyimpan absensi...';
-  const {error}=await stemgaSupabase.from('attendance').upsert(rows,{onConflict:'student_id,attendance_date,class_name,session_name'});
-  msg.textContent=error?'Gagal menyimpan: '+error.message:`Berhasil menyimpan absensi ${rows.length} siswa.`;
+  const {error}=await stemgaSupabase.from('attendance').upsert(pending,{onConflict:'student_id,attendance_date,class_name,session_name'});
+  msg.textContent=error?'Gagal menyimpan: '+error.message:`Berhasil menyimpan ${pending.length} status absensi. ${rows.length-pending.length} siswa masih belum diisi.`;
+  if(!error)await loadAttendanceRoster();
 }
 let attendanceCameraStream=null,attendanceScanActive=false,attendanceLastCode='',attendanceLastAt=0,attendanceScanControls=null,attendanceCodeReader=null,attendanceScanHistory=[];
 function setAttendanceScanIndicator(mode,text){
@@ -1573,6 +1593,33 @@ async function saveTeachingJournal(){
   if(error){msg.textContent='Gagal menyimpan: '+error.message;return;}
   msg.textContent='Jurnal berhasil disimpan.';['journalSubject','journalMaterial','journalActivity','journalReflection'].forEach(id=>document.getElementById(id).value='');loadTeachingJournals();
 }
+function updateAttendanceSummary(){
+  const selects=Array.from(document.querySelectorAll('#attendanceRoster [data-att-status]'));
+  const counts={hadir:0,alpa:0,izin:0,sakit:0,blank:0};
+  selects.forEach(x=>{const v=x.value||'';if(v==='hadir')counts.hadir++;else if(v==='alpa')counts.alpa++;else if(v==='izin')counts.izin++;else if(v==='sakit')counts.sakit++;else counts.blank++;});
+  const box=document.getElementById('attendanceSummary');if(!box)return;
+  const vals=[['Hadir',counts.hadir,'text-emerald-700'],['Tidak Hadir',counts.alpa,'text-rose-700'],['Izin',counts.izin,'text-amber-700'],['Sakit',counts.sakit,'text-sky-700'],['Belum Diisi',counts.blank,'text-slate-700']];
+  box.innerHTML=vals.map(([label,n,color])=>`<div><span class="text-sm text-slate-500">${label}</span><b class="${color}">${n}</b></div>`).join('');
+}
+async function printAttendanceAgenda(){
+  const cls=document.getElementById('attClass').value,date=document.getElementById('attDate').value||stemgaToday(),session=document.getElementById('attSession').value.trim()||'Harian';
+  if(!cls){alert('Pilih kelas terlebih dahulu.');return;}
+  if(!attendanceStudents.length)await loadAttendanceRoster();
+  const {data:attendanceData,error:aErr}=await stemgaSupabase.from('attendance').select('student_id,status,notes').eq('attendance_date',date).eq('class_name',cls).eq('session_name',session);
+  if(aErr){alert('Gagal mengambil rekap absensi: '+aErr.message);return;}
+  const {data:journals,error:jErr}=await stemgaSupabase.from('teaching_journal').select('*').eq('journal_date',date).eq('class_name',cls).order('created_at',{ascending:true});
+  if(jErr){alert('Gagal mengambil agenda mengajar: '+jErr.message);return;}
+  const aMap=Object.fromEntries((attendanceData||[]).map(x=>[x.student_id,x]));
+  const stats={hadir:0,alpa:0,izin:0,sakit:0,blank:0};
+  const absent=[];
+  (attendanceStudents||[]).forEach(st=>{const a=aMap[st.id];const v=a?.status||'';if(v==='hadir')stats.hadir++;else if(v==='alpa'){stats.alpa++;absent.push(st.name+' (Alpa)');}else if(v==='izin'){stats.izin++;absent.push(st.name+' (Izin)');}else if(v==='sakit'){stats.sakit++;absent.push(st.name+' (Sakit)');}else{stats.blank++;absent.push(st.name+' (Belum diisi)');}});
+  const journalRows=(journals||[]).length?journals.map((j,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(date)}</td><td>${escapeHtml(session)}</td><td>${escapeHtml(cls)}</td><td>${escapeHtml(j.subject||'')}</td><td>${escapeHtml(j.learning_material||'')}</td><td>${escapeHtml(j.learning_activity||'')}</td><td>${escapeHtml(absent.join('; ')||'-')}</td><td>${attendanceStudents.length}</td><td>${stats.hadir}</td><td>${escapeHtml(j.reflection||'-')}</td></tr>`).join(''):`<tr><td>1</td><td>${escapeHtml(date)}</td><td>${escapeHtml(session)}</td><td>${escapeHtml(cls)}</td><td>-</td><td>-</td><td>-</td><td>${escapeHtml(absent.join('; ')||'-')}</td><td>${attendanceStudents.length}</td><td>${stats.hadir}</td><td>Jurnal mengajar belum diisi untuk tanggal ini.</td></tr>`;
+  const rosterRows=(attendanceStudents||[]).map((st,i)=>{const a=aMap[st.id];const status=a?.status||'Belum Diisi';const statusText=({hadir:'HADIR',alpa:'TIDAK HADIR / ALPA',izin:'IZIN',sakit:'SAKIT'})[status]||status;return `<tr><td>${i+1}</td><td>${escapeHtml(st.nis||'-')}</td><td>${escapeHtml(st.name)}</td><td>${statusText}</td><td>${escapeHtml(a?.notes||'-')}</td></tr>`;}).join('');
+  let area=document.getElementById('stemgaPrintArea');if(!area){area=document.createElement('div');area.id='stemgaPrintArea';document.body.appendChild(area);}
+  area.innerHTML=`<h1 style="text-align:center">AGENDA MENGAJAR DAN REKAP KEHADIRAN SISWA</h1><h2 style="text-align:center">SMK MUHAMMADIYAH 3 KLATEN UTARA (STEMGA)</h2><p><b>Tanggal:</b> ${escapeHtml(date)} &nbsp; <b>Kelas:</b> ${escapeHtml(cls)} &nbsp; <b>Sesi/Jam:</b> ${escapeHtml(session)}</p><h3>Agenda Mengajar</h3><table><thead><tr><th>No</th><th>Hari/Tanggal</th><th>Jam ke/Sesi</th><th>Kelas</th><th>Mata Pelajaran</th><th>Uraian Materi</th><th>Kegiatan Pembelajaran</th><th>Nama Siswa Tidak Masuk (S/A/I)</th><th>Jumlah Siswa</th><th>Hadir</th><th>Catatan Karakter Anak / Refleksi</th></tr></thead><tbody>${journalRows}</tbody></table><p><b>Ringkasan:</b> Hadir ${stats.hadir} &nbsp; Tidak Hadir ${stats.alpa} &nbsp; Izin ${stats.izin} &nbsp; Sakit ${stats.sakit} &nbsp; Belum Diisi ${stats.blank}</p><h3>Rincian Rekap Kehadiran</h3><table><thead><tr><th>No</th><th>NISN</th><th>Nama Siswa</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>${rosterRows}</tbody></table><p style="margin-top:24px;text-align:right">Klaten, ${escapeHtml(date)}<br>Guru Mata Pelajaran</p>`;
+  window.print();
+}
+
 async function loadTeachingJournals(){
   const box=document.getElementById('journalList');if(!box)return;box.innerHTML='<p class="text-sm text-slate-500">Memuat jurnal...</p>';
   const {data,error}=await stemgaSupabase.from('teaching_journal').select('*').order('journal_date',{ascending:false}).order('created_at',{ascending:false}).limit(20);
