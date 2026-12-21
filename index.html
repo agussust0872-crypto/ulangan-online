@@ -1348,6 +1348,26 @@ function addAttendanceScanHistory(name,nis,cls){
   const el=document.getElementById('attScanHistory');
   if(el)el.innerHTML=attendanceScanHistory.map((x,i)=>`<div class="flex flex-wrap justify-between gap-2 py-1 ${i===0?'text-emerald-300 font-bold':''}"><span>${i+1}. ${x.name} • ${x.nis} • ${x.cls}</span><span>${x.time}</span></div>`).join('');
 }
+async function loadStemgaZXingDecoder(){
+  if(window.ZXingBrowser && window.ZXingBrowser.BrowserMultiFormatReader)return true;
+  const urls=[
+    'https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/index.min.js',
+    'https://unpkg.com/@zxing/browser@0.1.5/umd/index.min.js'
+  ];
+  for(const url of urls){
+    try{
+      await new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.src=url;script.async=true;
+        script.onload=()=>resolve();
+        script.onerror=()=>reject(new Error('Gagal memuat '+url));
+        document.head.appendChild(script);
+      });
+      if(window.ZXingBrowser && window.ZXingBrowser.BrowserMultiFormatReader)return true;
+    }catch(e){}
+  }
+  return !!(window.ZXingBrowser && window.ZXingBrowser.BrowserMultiFormatReader);
+}
 async function startAttendanceScanner(){
   const status=document.getElementById('attScanStatus');
   const video=document.getElementById('attScanVideo');
@@ -1366,9 +1386,11 @@ async function startAttendanceScanner(){
     setAttendanceScanIndicator('active','Sedang memindai');
     status.textContent='Kamera aktif. Pemindai sedang mencari barcode Code 128...';
 
-    // ZXing is the primary decoder because BarcodeDetector support for Code 128 varies by browser.
-    if(window.ZXingBrowser?.BrowserMultiFormatReader){
-      const reader=new ZXingBrowser.BrowserMultiFormatReader();
+    // Load ZXing at runtime from two CDN providers; camera may work even when a CDN is blocked.
+    status.textContent='Kamera aktif. Memuat mesin pembaca barcode Code 128...';
+    const decoderReady=await loadStemgaZXingDecoder();
+    if(decoderReady && window.ZXingBrowser?.BrowserMultiFormatReader){
+      const reader=new window.ZXingBrowser.BrowserMultiFormatReader();
       attendanceCodeReader=reader;
       // Decode continuously from the already-open camera stream.
       attendanceScanControls=await reader.decodeFromVideoElement(video,async(result,err)=>{
@@ -1418,7 +1440,7 @@ async function startAttendanceScanner(){
       }
     }
     setAttendanceScanIndicator('error','Kamera aktif, decoder tidak tersedia');
-    status.textContent='Kamera aktif tetapi modul pembaca barcode tidak tersedia. Periksa koneksi internet atau gunakan input NISN manual.';
+    status.textContent='Kamera aktif, tetapi mesin pembaca Code 128 gagal dimuat dari CDN. Pastikan internet laptop aktif dan akses cdn.jsdelivr.net atau unpkg.com tidak diblokir. Muat ulang halaman. Sementara itu, NISN manual tetap bisa digunakan.';
   }catch(e){
     attendanceScanActive=false;
     if(attendanceCameraStream){attendanceCameraStream.getTracks().forEach(t=>t.stop());attendanceCameraStream=null;}
