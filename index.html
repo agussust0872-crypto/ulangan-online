@@ -1175,7 +1175,7 @@ window.addEventListener('DOMContentLoaded',()=>stemgaFlyerReset());
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/index.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
 <script>
 const STEMGA_SUPABASE_URL='https://tcvfdnbknbmtuygczxib.supabase.co';
 const STEMGA_SUPABASE_KEY='sb_publishable_rg2wipFIDqeQO2zOr5JY-w_4wxa8UhW';
@@ -1351,8 +1351,8 @@ function addAttendanceScanHistory(name,nis,cls){
 async function loadStemgaZXingDecoder(){
   if(window.ZXingBrowser && window.ZXingBrowser.BrowserMultiFormatReader)return true;
   const urls=[
-    'https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/index.min.js',
-    'https://unpkg.com/@zxing/browser@0.1.5/umd/index.min.js'
+    'https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js',
+    'https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js'
   ];
   for(const url of urls){
     try{
