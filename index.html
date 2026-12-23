@@ -910,8 +910,16 @@ body>header #homePortalSubtitle{color:#b9ddf4!important}
                 <textarea id="mObjectives" rows="6" placeholder="Tujuan pembelajaran — satu poin per baris" class="border rounded-xl px-4 py-3 bg-white"></textarea>
                 <textarea id="mMap" rows="6" placeholder="Peta materi — satu topik per baris" class="border rounded-xl px-4 py-3 bg-white"></textarea>
               </div>
-              <textarea id="mContent" rows="10" placeholder="Isi materi. Bisa menggunakan HTML sederhana: <h4>...</h4><p>...</p>" class="w-full border rounded-xl px-4 py-3 bg-white mt-3"></textarea>
-              <textarea id="mExample" rows="5" placeholder="Contoh penerapan" class="w-full border rounded-xl px-4 py-3 bg-white mt-3"></textarea>
+              <label for="mContent" class="block text-sm font-black text-slate-700 mt-3 mb-1">Materi / Pembahasan</label>
+              <textarea id="mContent" rows="10" placeholder="Tulis materi lengkap. Bisa menggunakan HTML sederhana: <h4>Subjudul</h4><p>Penjelasan...</p><ul><li>Poin penting</li></ul>" class="w-full border rounded-xl px-4 py-3 bg-white"></textarea>
+              <label for="mExample" class="block text-sm font-black text-slate-700 mt-3 mb-1">Contoh / Studi Kasus</label>
+              <textarea id="mExample" rows="6" placeholder="Tulis contoh penerapan, langkah penyelesaian, studi kasus, atau latihan." class="w-full border rounded-xl px-4 py-3 bg-white"></textarea>
+              <label for="mQuiz" class="block text-sm font-black text-slate-700 mt-3 mb-1">Cek Pemahaman / Kuis</label>
+              <p class="text-xs text-slate-600 mb-2">Isi dengan format JSON. Setiap soal berisi pertanyaan, daftar pilihan, nomor jawaban benar (dimulai dari 0), dan pembahasan.</p>
+              <textarea id="mQuiz" rows="9" placeholder='[
+  ["Apa fungsi data?", ["Bahan informasi", "Hiasan", "Perangkat keras"], 0, "Data diolah menjadi informasi yang bermakna."],
+  ["Contoh data kuantitatif adalah…", ["Warna", "Jumlah siswa", "Jenis kelamin"], 1, "Jumlah siswa dinyatakan dengan angka."]
+]' class="w-full border rounded-xl px-4 py-3 bg-white font-mono text-xs"></textarea>
               <div class="flex items-center gap-2 mt-3">
                 <input id="mPublished" type="checkbox" checked class="w-4 h-4">
                 <label for="mPublished" class="text-sm font-bold">Tampilkan di website siswa</label>
@@ -1317,7 +1325,7 @@ function newMateri(){
   teacherEditingId=null;
   if(!document.getElementById('materiEditor')){alert('Form materi tidak ditemukan.');return;}
   document.getElementById('editorTitle').textContent='Tambah Materi';
-  ['editMateriId','mTitle','mSlug','mDesc','mObjectives','mMap','mContent','mExample'].forEach(id=>document.getElementById(id).value='');
+  ['editMateriId','mTitle','mSlug','mDesc','mObjectives','mMap','mContent','mExample','mQuiz'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('mClass').value='X';document.getElementById('mOrder').value=(teacherMateriRows.length+1);
   document.getElementById('mPublished').checked=true;
   document.getElementById('materiEditorMsg').textContent='';
@@ -1337,6 +1345,7 @@ function editMateri(id){
   document.getElementById('mMap').value=(r.map_topics||[]).join('\n');
   document.getElementById('mContent').value=r.content_html||'';
   document.getElementById('mExample').value=r.example_html||'';
+  document.getElementById('mQuiz').value=JSON.stringify(r.quiz||[],null,2);
   document.getElementById('mPublished').checked=!!r.is_published;
   document.getElementById('materiEditorMsg').textContent='';
   document.getElementById('materiEditor').classList.remove('hidden');
@@ -1345,6 +1354,21 @@ function editMateri(id){
 function closeMateriEditor(){document.getElementById('materiEditor').classList.add('hidden');}
 async function saveMateri(){
   const msg=document.getElementById('materiEditorMsg');msg.textContent='Menyimpan...';msg.className='text-xs font-bold mt-3 text-slate-500';
+  let quizData=[];
+  try{
+    const quizText=document.getElementById('mQuiz').value.trim();
+    quizData=quizText?JSON.parse(quizText):[];
+    if(!Array.isArray(quizData)) throw new Error('Data kuis harus berupa array JSON.');
+    quizData.forEach((q,i)=>{
+      if(!Array.isArray(q)||q.length<3||typeof q[0]!=='string'||!Array.isArray(q[1])||!Number.isInteger(q[2])||q[2]<0||q[2]>=q[1].length){
+        throw new Error('Format soal nomor '+(i+1)+' belum benar. Periksa pertanyaan, pilihan, dan indeks jawaban.');
+      }
+    });
+  }catch(err){
+    msg.textContent='Format Cek Pemahaman tidak valid: '+err.message;
+    msg.className='text-xs font-bold mt-3 text-rose-600';
+    return;
+  }
   const payload={
     title:document.getElementById('mTitle').value.trim(),
     slug:document.getElementById('mSlug').value.trim(),
@@ -1353,6 +1377,7 @@ async function saveMateri(){
     map_topics:document.getElementById('mMap').value.split('\n').map(x=>x.trim()).filter(Boolean),
     content_html:document.getElementById('mContent').value,
     example_html:document.getElementById('mExample').value,
+    quiz:quizData,
     class_level:document.getElementById('mClass').value.trim()||'X',
     sort_order:Number(document.getElementById('mOrder').value)||1,
     is_published:document.getElementById('mPublished').checked
